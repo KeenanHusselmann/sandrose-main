@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarIcon, Users, Mail, Phone, User, CreditCard, Check } from "lucide-react";
 import { format, addDays, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
-import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { toast } from "@/hooks/use-toast";
 
 interface BookingData {

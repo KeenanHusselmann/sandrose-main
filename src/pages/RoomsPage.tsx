@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Users, Wifi, Car, Coffee, Waves, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import ScrollToTopButton from "@/components/ScrollToTopButton";
 
 interface Room {
   id: string;

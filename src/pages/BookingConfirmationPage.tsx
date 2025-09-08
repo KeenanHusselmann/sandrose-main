@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Calendar, Users, Mail, Phone, MapPin, Download, Share2 } from "lucide-react";
 import { format } from "date-fns";
-import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import ScrollToTopButton from "@/components/ScrollToTopButton";
 
 export default function BookingConfirmationPage() {
   const location = useLocation();
