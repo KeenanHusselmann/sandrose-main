@@ -9,6 +9,9 @@ import Index from "./pages/Index";
 import AuthPage from "./pages/AuthPage";
 import AdminPage from "./pages/AdminPage";
 import StaffPage from "./pages/StaffPage";
+import RoomsPage from "./pages/RoomsPage";
+import BookingPage from "./pages/BookingPage";
+import BookingConfirmationPage from "./pages/BookingConfirmationPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -23,6 +26,9 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/rooms" element={<RoomsPage />} />
+            <Route path="/book" element={<BookingPage />} />
+            <Route path="/booking-confirmation" element={<BookingConfirmationPage />} />
             <Route path="/admin/login" element={<AuthPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/staff" element={<StaffPage />} />
