@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Users, Wifi, Coffee, Car, Star, ArrowRight, LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import desertSuite from "@/assets/desert-suite.jpg";
 import savannaVilla from "@/assets/savanna-villa.jpg";
 import oasisRoom from "@/assets/oasis-room.jpg";
@@ -20,14 +19,43 @@ interface Room {
 }
 
 const RoomsSection = () => {
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
+  // Static room data for now
+  const rooms: Room[] = [
+    {
+      id: "1",
+      name: "Tuscany Suite",
+      description: "Elegant suite with Italian marble finishes and Mediterranean charm",
+      capacity: 2,
+      price_per_night: 450,
+      amenities: ["WiFi", "Mini bar", "Private bathroom", "Air conditioning", "Balcony"],
+      images: [desertSuite]
+    },
+    {
+      id: "2",
+      name: "Roma Villa",
+      description: "Spacious villa featuring authentic Latin architecture and luxury amenities",
+      capacity: 4,
+      price_per_night: 750,
+      amenities: ["WiFi", "Private bathroom", "Air conditioning", "Kitchen", "Terrace"],
+      images: [savannaVilla]
+    },
+    {
+      id: "3",
+      name: "Venetian Room",
+      description: "Intimate room with Venetian-inspired décor and romantic ambiance",
+      capacity: 2,
+      price_per_night: 350,
+      amenities: ["WiFi", "Mini bar", "Private bathroom", "Air conditioning"],
+      images: [oasisRoom]
+    }
+  ];
+
   const roomImages: { [key: string]: string } = {
-    "Desert Suite": desertSuite,
-    "Savanna Villa": savannaVilla,
-    "Oasis Room": oasisRoom,
+    "Tuscany Suite": desertSuite,
+    "Roma Villa": savannaVilla,
+    "Venetian Room": oasisRoom,
   };
 
   const amenityIcons: { [key: string]: LucideIcon } = {
@@ -36,60 +64,21 @@ const RoomsSection = () => {
     "Private bathroom": Users,
     "Air conditioning": Star,
     "Parking": Car,
+    "Kitchen": Coffee,
+    "Balcony": Star,
+    "Terrace": Star,
   };
-
-  useEffect(() => {
-    fetchRooms();
-  }, []);
-
-  const fetchRooms = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("rooms")
-        .select("*")
-        .eq("is_available", true)
-        .order("price_per_night", { ascending: true });
-
-      if (error) throw error;
-      setRooms(data || []);
-    } catch (error) {
-      console.error("Error fetching rooms:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <section className="py-20 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4">Our Luxury Accommodations</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="animate-pulse">
-                  <div className="bg-muted h-64 rounded-lg mb-4"></div>
-                  <div className="bg-muted h-6 rounded mb-2"></div>
-                  <div className="bg-muted h-4 rounded"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
-            Our Luxury Accommodations
+            Italian Luxury Suites
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Each room is thoughtfully designed to provide the ultimate comfort 
-            while showcasing the natural beauty of Namibia's landscape.
+            Each suite is elegantly crafted with authentic Italian design elements,
+            offering sophisticated comfort and timeless Mediterranean elegance.
           </p>
         </div>
 

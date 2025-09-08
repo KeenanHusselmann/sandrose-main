@@ -1,5 +1,8 @@
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter } from "lucide-react";
 import { Link } from "react-router-dom";
+import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
+import TermsOfServiceModal from "@/components/TermsOfServiceModal";
+import CookiePolicyModal from "@/components/CookiePolicyModal";
 
 const Footer = () => {
   return (
@@ -13,8 +16,8 @@ const Footer = () => {
             </div>
             <div className="text-lg mb-4 opacity-90">Luxury Guesthouse</div>
             <p className="text-primary-foreground/80 mb-6 max-w-md">
-              Experience the serene beauty of Namibia's desert landscape from our luxury 
-              guesthouse. Where comfort meets adventure in the heart of Africa.
+              Experience the elegance of Mediterranean architecture in our luxury 
+              guesthouse. Where sophisticated comfort meets timeless charm.
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors">
@@ -85,15 +88,24 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="border-t border-primary-foreground/20 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-primary-foreground/70 text-sm">
-            © 2024 Sand Rose Luxury Guesthouse. All rights reserved.
+            © 2025 Sand Rose Luxury Guesthouse. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
-            <Link to="/privacy" className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors">
-              Privacy Policy
-            </Link>
-            <Link to="/terms" className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors">
-              Terms of Service
-            </Link>
+            <PrivacyPolicyModal>
+              <button className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors cursor-pointer">
+                Privacy Policy
+              </button>
+            </PrivacyPolicyModal>
+            <TermsOfServiceModal>
+              <button className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors cursor-pointer">
+                Terms of Service
+              </button>
+            </TermsOfServiceModal>
+            <CookiePolicyModal>
+              <button className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors cursor-pointer">
+                Cookie Policy
+              </button>
+            </CookiePolicyModal>
           </div>
         </div>
       </div>

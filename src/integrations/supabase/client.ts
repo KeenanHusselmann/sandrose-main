@@ -2,16 +2,59 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://gtjeelrjqtznqqzlfwri.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0amVlbHJqcXR6bnFxemxmd3JpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczMDA3NzMsImV4cCI6MjA3Mjg3Njc3M30.M44VSd0rsrSVfCcdtmWL9ZiTQt7BeJkq3-XIiShe4hk";
+// Fallback values for production
+const DEFAULT_SUPABASE_URL = "https://gtjeelrjqtznqqzlfwri.supabase.co";
+const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0amVlbHJqcXR6bnFxemxmd3JpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczMDA3NzMsImV4cCI6MjA3Mjg3Njc3M30.M44VSd0rsrSVfCcdtmWL9ZiTQt7BeJkq3-XIiShe4hk";
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || DEFAULT_SUPABASE_KEY;
+
+// Validate URL format
+if (!SUPABASE_URL || !SUPABASE_URL.startsWith('https://')) {
+  console.error('Invalid Supabase URL:', SUPABASE_URL);
+}
+
+// Validate key format
+if (!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.length < 100) {
+  console.error('Invalid Supabase key');
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    storage: localStorage,
-    persistSession: true,
-    autoRefreshToken: true,
-  }
-});
+let supabase: any;
+
+try {
+  supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storage: typeof window !== 'undefined' ? localStorage : undefined,
+      persistSession: true,
+      autoRefreshToken: true,
+    }
+  });
+} catch (error) {
+  console.error('Failed to initialize Supabase client:', error);
+  // Create a mock client to prevent app crashes
+  supabase = {
+    auth: {
+      getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+      signInWithPassword: () => Promise.resolve({ error: new Error('Supabase not configured') }),
+      signUp: () => Promise.resolve({ error: new Error('Supabase not configured') }),
+      signOut: () => Promise.resolve({ error: null }),
+    },
+    from: (table: string) => ({
+      select: () => ({
+        eq: () => ({
+          order: () => ({
+            limit: () => Promise.resolve({ data: [], error: new Error('Supabase not configured') })
+          })
+        })
+      }),
+      insert: () => Promise.resolve({ error: new Error('Supabase not configured') }),
+      update: () => Promise.resolve({ error: new Error('Supabase not configured') }),
+      delete: () => Promise.resolve({ error: new Error('Supabase not configured') })
+    })
+  };
+}
+
+export { supabase };

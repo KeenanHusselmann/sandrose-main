@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, LogIn } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import SandRoseLogo from "@/components/SandRoseLogo";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,11 +20,8 @@ const Header = () => {
     <header className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center space-x-2">
-          <div className="text-2xl font-bold text-primary">Sand Rose</div>
-          <div className="text-sm text-muted-foreground hidden sm:block">
-            Luxury Guesthouse
-          </div>
+        <Link to="/" className="flex items-center">
+          <SandRoseLogo size="sm" />
         </Link>
 
         {/* Desktop Navigation */}

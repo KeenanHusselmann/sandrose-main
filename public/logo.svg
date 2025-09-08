@@ -1,0 +1,20 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Rose outline -->
+  <path
+    d="M32 8 C40 8, 48 16, 48 24 C48 32, 40 40, 32 48 C24 40, 16 32, 16 24 C16 16, 24 8, 32 8 Z"
+    fill="#D4AF37"
+    opacity="0.8"
+  />
+  <!-- Inner rose petals -->
+  <path
+    d="M32 12 C36 12, 40 16, 40 20 C40 24, 36 28, 32 32 C28 28, 24 24, 24 20 C24 16, 28 12, 32 12 Z"
+    fill="#F4E4BC"
+  />
+  <!-- Center of rose -->
+  <circle cx="32" cy="22" r="4" fill="#DAA520" />
+  <!-- Stem -->
+  <rect x="30" y="40" width="4" height="16" fill="#8B7355" />
+  <!-- Leaves -->
+  <ellipse cx="26" cy="45" rx="6" ry="3" fill="#6B8E23" transform="rotate(-30 26 45)" />
+  <ellipse cx="38" cy="48" rx="6" ry="3" fill="#6B8E23" transform="rotate(30 38 48)" />
+</svg>
