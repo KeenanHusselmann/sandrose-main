@@ -8,35 +8,60 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Luxury Desert Theme - Sand Rose Guesthouse */
+    --background: 42 20% 97%;
+    --foreground: 30 15% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 40 25% 98%;
+    --card-foreground: 30 15% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 40 25% 98%;
+    --popover-foreground: 30 15% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 20 45% 35%;
+    --primary-foreground: 42 20% 97%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 35 25% 88%;
+    --secondary-foreground: 30 15% 25%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 40 15% 92%;
+    --muted-foreground: 30 10% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 25 35% 75%;
+    --accent-foreground: 30 20% 20%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 42 20% 97%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 40 15% 85%;
+    --input: 40 15% 90%;
+    --ring: 20 45% 35%;
 
     --radius: 0.5rem;
+
+    /* Custom luxury colors */
+    --sand-light: 42 30% 92%;
+    --sand: 38 25% 85%;
+    --sand-dark: 35 20% 70%;
+    --earth: 25 25% 55%;
+    --earth-dark: 20 30% 40%;
+    --warm-white: 42 20% 97%;
+    --luxury-gold: 45 75% 70%;
+    --desert-orange: 20 65% 65%;
+
+    /* Gradients */
+    --gradient-sand: linear-gradient(135deg, hsl(var(--sand-light)), hsl(var(--sand)));
+    --gradient-luxury: linear-gradient(135deg, hsl(var(--luxury-gold)), hsl(var(--desert-orange)));
+    --gradient-earth: linear-gradient(135deg, hsl(var(--earth)), hsl(var(--earth-dark)));
+
+    /* Shadows */
+    --shadow-luxury: 0 10px 40px -15px hsl(var(--earth-dark) / 0.15);
+    --shadow-card: 0 4px 20px -8px hsl(var(--earth) / 0.12);
+    --shadow-elegant: 0 20px 60px -20px hsl(var(--primary) / 0.2);
+
+    /* Animations */
+    --transition-luxury: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --sidebar-background: 0 0% 98%;
 
