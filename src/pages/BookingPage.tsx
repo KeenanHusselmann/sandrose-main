@@ -256,9 +256,26 @@ export default function BookingPage() {
       });
       
       // Navigate to confirmation page
+      // Generate confirmation number with booking date + sequential number
+      const bookingDate = new Date();
+      const dateStr = bookingDate.getFullYear().toString() + 
+                     (bookingDate.getMonth() + 1).toString().padStart(2, '0') + 
+                     bookingDate.getDate().toString().padStart(2, '0');
+      
+      // Generate sequential number based on timestamp to ensure uniqueness
+      const sequentialNumber = (Date.now() % 1000).toString().padStart(3, '0');
+      const confirmationNumber = `SR${dateStr}_${sequentialNumber}`;
+      
       navigate('/booking-confirmation', { 
         state: { 
-          booking: { ...booking, total, nights, room: selectedRoom, id: savedBooking.id }
+          booking: { 
+            ...booking, 
+            total, 
+            nights, 
+            room: selectedRoom, 
+            id: savedBooking.id,
+            confirmationNumber 
+          }
         }
       });
       

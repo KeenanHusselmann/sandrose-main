@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCookiePreferences } from "@/hooks/useCookiePreferences";
-import heroImage from "@/assets/hero-guesthouse.jpg";
-import desertSuite from "@/assets/desert-suite.jpg";
-import savannaVilla from "@/assets/savanna-villa.jpg";
-import oasisRoom from "@/assets/oasis-room.jpg";
+import exteriorView from "@/assets/04220144.webp";
+import luxuryBedroom from "@/assets/2021-12-16.webp";
+import poolArea from "@/assets/2025-04-24 (1).webp";
+import decorativeBicycle from "@/assets/2025-04-24 (2).webp";
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -15,34 +15,34 @@ const HeroSection = () => {
 
   const heroImages = [
     { 
-      src: heroImage, 
-      alt: "Sand Rose Luxury Guesthouse",
+      src: exteriorView, 
+      alt: "Sand Rose Guesthouse Exterior",
       title: "Welcome to Sand Rose",
-      description: "Where Namibian landscapes meet Italian elegance in perfect harmony"
+      description: "Where traditional African architecture meets luxury hospitality in perfect harmony"
     },
     { 
-      src: desertSuite, 
-      alt: "Tuscany Suite Interior",
-      title: "Tuscany Suite",
-      description: "Italian-inspired luxury amidst the tranquil beauty of Namibia's desert"
+      src: "/hero-og.webp", 
+      alt: "Sand Rose Guesthouse Premium View",
+      title: "Luxury Redefined",
+      description: "Experience unparalleled comfort in the heart of Windhoek's most prestigious location"
     },
     { 
-      src: savannaVilla, 
-      alt: "Roma Villa Exterior",
-      title: "Roma Villa",
-      description: "Authentic Mediterranean architecture in the heart of Africa"
+      src: luxuryBedroom, 
+      alt: "Luxury Bedroom Suite",
+      title: "Premium Accommodations",
+      description: "Elegantly appointed suites featuring modern amenities and sophisticated design"
     },
     { 
-      src: oasisRoom, 
-      alt: "Venetian Room",
-      title: "Venetian Room",
-      description: "Intimate elegance with panoramic views of Namibian wilderness"
+      src: poolArea, 
+      alt: "Pool & Relaxation Area",
+      title: "Tranquil Oasis",
+      description: "Unwind in our serene pool area surrounded by beautiful stone architecture"
     },
     { 
-      src: heroImage, 
-      alt: "Italian Architecture Details",
-      title: "Architectural Heritage",
-      description: "Timeless Italian craftsmanship embracing Namibia's natural splendor"
+      src: decorativeBicycle, 
+      alt: "Charming Details",
+      title: "Authentic Touches",
+      description: "Every corner tells a story with carefully curated decorative elements"
     }
   ];
 
@@ -157,7 +157,7 @@ const HeroSection = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
               size="lg" 
-              variant="luxury"
+              variant="default"
               onClick={() => {
                 if (canUseAnalytics()) {
                   trackEvent('cta_book_now_clicked', {
@@ -167,7 +167,7 @@ const HeroSection = () => {
                 }
                 navigate("/book");
               }}
-              className="text-lg px-8 py-4"
+              className="text-lg px-8 py-4 bg-amber-950 hover:bg-amber-900 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 border-2 border-amber-800"
             >
               <Calendar className="h-5 w-5 mr-2" />
               Book Your Stay
@@ -184,7 +184,7 @@ const HeroSection = () => {
                 }
                 navigate("/rooms");
               }}
-              className="text-lg px-8 py-4"
+              className="text-lg px-8 py-4 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300"
             >
               Explore Rooms
             </Button>

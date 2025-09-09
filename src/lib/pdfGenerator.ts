@@ -182,7 +182,9 @@ export const generateBookingConfirmationPDF = (booking: BookingData, confirmatio
   pdf.text('TOTAL AMOUNT:', 20, yPosition);
   pdf.text(`$${booking.total.toFixed(2)}`, pageWidth - 35, yPosition, { align: 'right' });
   
-  yPosition += 20;
+  // Add new page for Banking Details and Contact Information
+  pdf.addPage();
+  yPosition = 30;
   
   // Banking Details Section
   pdf.setFillColor(goldColor);
@@ -213,11 +215,6 @@ export const generateBookingConfirmationPDF = (booking: BookingData, confirmatio
   yPosition += 40;
   
   // Contact Information Section
-  if (yPosition > pageHeight - 50) {
-    pdf.addPage();
-    yPosition = 20;
-  }
-  
   pdf.setFillColor(primaryColor);
   pdf.rect(15, yPosition, pageWidth - 30, 8, 'F');
   pdf.setFont('helvetica', 'bold');
@@ -257,7 +254,7 @@ export const generateBookingConfirmationPDF = (booking: BookingData, confirmatio
 
 export const downloadBookingPDF = (booking: BookingData, confirmationNumber: string) => {
   const pdf = generateBookingConfirmationPDF(booking, confirmationNumber);
-  const fileName = `Sand_Rose_Booking_${confirmationNumber}.pdf`;
+  const fileName = `SandRose_Confirmation_${confirmationNumber}_${booking.firstName}_${booking.lastName}.pdf`;
   pdf.save(fileName);
 };
 

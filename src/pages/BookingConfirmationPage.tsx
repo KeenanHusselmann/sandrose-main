@@ -9,7 +9,7 @@ import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { PageNavigation } from "@/components/PageNavigation";
 import { downloadBookingPDF, shareBooking } from "@/lib/pdfGenerator";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export default function BookingConfirmationPage() {
   const location = useLocation();
@@ -24,7 +24,21 @@ export default function BookingConfirmationPage() {
     return null;
   }
 
-  const confirmationNumber = `SR${Date.now().toString().slice(-6)}`;
+  // Generate a consistent confirmation number based on booking data
+  // Format: SR + YYYYMMDD + _XXX (sequential number)
+  // Use useMemo to ensure this is only calculated once and doesn't change on re-renders
+  const confirmationNumber = useMemo(() => {
+    if (booking.confirmationNumber) {
+      return booking.confirmationNumber;
+    }
+    
+    const bookingDate = new Date();
+    const dateStr = bookingDate.getFullYear().toString() + 
+                   (bookingDate.getMonth() + 1).toString().padStart(2, '0') + 
+                   bookingDate.getDate().toString().padStart(2, '0');
+    const sequentialNumber = (Date.now() % 1000).toString().padStart(3, '0');
+    return `SR${dateStr}_${sequentialNumber}`;
+  }, [booking.confirmationNumber]);
 
   const handleDownloadPDF = async () => {
     setIsDownloading(true);

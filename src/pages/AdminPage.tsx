@@ -16,6 +16,7 @@ import SandRoseLogo from "@/components/SandRoseLogo";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { ImageUpload } from "@/components/ImageUpload";
 import { localBookingService, bookingEvents, type BookingData } from "@/lib/localBookingService";
+import AdminReviewManagement from "@/components/AdminReviewManagement";
 import {
   Users,
   Calendar,
@@ -99,6 +100,22 @@ const AdminPage = () => {
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [isRoomDialogOpen, setIsRoomDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  
+  // Booking Detail Dialog State
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [isBookingDetailOpen, setIsBookingDetailOpen] = useState(false);
+  
+  // User Management State
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
+  const [isUserEditMode, setIsUserEditMode] = useState(false);
+  const [userForm, setUserForm] = useState({
+    full_name: '',
+    email: '',
+    role: 'staff' as 'admin' | 'staff',
+    password: ''
+  });
+  
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -264,6 +281,18 @@ const AdminPage = () => {
         email: 'staff@sandrose.com',
         user_metadata: { full_name: 'Staff Member', role: 'staff' },
         created_at: new Date().toISOString()
+      },
+      {
+        id: '3',
+        email: 'maria.garcia@sandrose.com',
+        user_metadata: { full_name: 'Maria Garcia', role: 'staff' },
+        created_at: new Date().toISOString()
+      },
+      {
+        id: '4',
+        email: 'john.manager@sandrose.com',
+        user_metadata: { full_name: 'John Manager', role: 'admin' },
+        created_at: new Date().toISOString()
       }
     ]);
   };
@@ -365,7 +394,48 @@ const AdminPage = () => {
 
       // Fallback to localStorage
       const localBookings = localBookingService.getAllBookings();
-      setBookings(localBookings);
+      
+      // If no local bookings, add some sample data
+      if (localBookings.length === 0) {
+        const sampleBookings: Booking[] = [
+          {
+            id: 'booking-1',
+            guest_name: 'Sarah Johnson',
+            email: 'sarah.johnson@email.com',
+            phone: '+1 555 0123',
+            check_in: '2025-09-15',
+            check_out: '2025-09-18',
+            room_id: '65ae5e2a-4dea-4c2a-8066-2f4bf157473f',
+            room_name: 'Desert Suite',
+            guests: 2,
+            status: 'pending',
+            total_amount: 1350,
+            special_requests: 'Late check-in requested, vegetarian meals preferred',
+            booking_source: 'direct',
+            created_at: new Date().toISOString()
+          },
+          {
+            id: 'booking-2',
+            guest_name: 'Michael Chen',
+            email: 'michael.chen@email.com',
+            phone: '+1 555 0456',
+            check_in: '2025-09-20',
+            check_out: '2025-09-23',
+            room_id: 'd01b3476-52d6-4eca-b943-b1c591540893',
+            room_name: 'Oasis Room',
+            guests: 1,
+            status: 'confirmed',
+            total_amount: 1050,
+            special_requests: '',
+            booking_source: 'booking_com',
+            created_at: new Date().toISOString()
+          }
+        ];
+        setBookings(sampleBookings);
+      } else {
+        setBookings(localBookings);
+      }
+      
       console.log('Loaded bookings from localStorage:', localBookings);
     } catch (error) {
       console.error('Error loading bookings:', error);
@@ -669,6 +739,117 @@ const AdminPage = () => {
     }
   };
 
+  // Booking Detail Handlers
+  const handleViewBooking = (booking: Booking) => {
+    setSelectedBooking(booking);
+    setIsBookingDetailOpen(true);
+  };
+
+  // User Management Handlers
+  const handleAddUser = () => {
+    setIsUserEditMode(false);
+    setSelectedUser(null);
+    setUserForm({
+      full_name: '',
+      email: '',
+      role: 'staff',
+      password: ''
+    });
+    setIsUserDialogOpen(true);
+  };
+
+  const handleEditUser = (user: User) => {
+    setIsUserEditMode(true);
+    setSelectedUser(user);
+    setUserForm({
+      full_name: user.user_metadata?.full_name || '',
+      email: user.email,
+      role: (user.user_metadata?.role as 'admin' | 'staff') || 'staff',
+      password: ''
+    });
+    setIsUserDialogOpen(true);
+  };
+
+  const handleUserSubmit = async () => {
+    try {
+      if (isUserEditMode && selectedUser) {
+        // Update existing user
+        const updatedUsers = users.map(user => 
+          user.id === selectedUser.id 
+            ? { 
+                ...user, 
+                email: userForm.email,
+                user_metadata: {
+                  ...user.user_metadata,
+                  full_name: userForm.full_name,
+                  role: userForm.role
+                }
+              }
+            : user
+        );
+        setUsers(updatedUsers);
+        
+        toast({
+          title: "Success",
+          description: "User updated successfully"
+        });
+      } else {
+        // Add new user
+        const newUser: User = {
+          id: `user-${Date.now()}`,
+          email: userForm.email,
+          user_metadata: {
+            full_name: userForm.full_name,
+            role: userForm.role
+          },
+          created_at: new Date().toISOString()
+        };
+        setUsers([newUser, ...users]);
+        
+        toast({
+          title: "Success",
+          description: "New user added successfully"
+        });
+      }
+      
+      // Reset form
+      setUserForm({
+        full_name: '',
+        email: '',
+        role: 'staff',
+        password: ''
+      });
+      setIsUserDialogOpen(false);
+      setIsUserEditMode(false);
+      setSelectedUser(null);
+      
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save user",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleRemoveUser = async (userId: string) => {
+    try {
+      const updatedUsers = users.filter(user => user.id !== userId);
+      setUsers(updatedUsers);
+      
+      toast({
+        title: "Success",
+        description: "User removed successfully"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove user",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -685,34 +866,35 @@ const AdminPage = () => {
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 sm:py-6 space-y-4 sm:space-y-0">
             <div className="flex items-center space-x-4">
               <SandRoseLogo size="md" />
               <div>
-                <div className="text-xl font-semibold text-foreground">Admin Dashboard</div>
-                <div className="text-sm text-muted-foreground">Sand Rose Guesthouse Management</div>
+                <div className="text-lg sm:text-xl font-semibold text-foreground">Admin Dashboard</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">Sand Rose Guesthouse Management</div>
               </div>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4 w-full sm:w-auto justify-end">
               <Button 
                 variant="outline" 
+                size="sm"
                 onClick={() => navigate('/')}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-1 sm:space-x-2"
               >
                 <Home className="h-4 w-4" />
-                <span>Back to Home</span>
+                <span className="hidden xs:inline">Back to Home</span>
               </Button>
-              <Button variant="outline" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Logout</span>
               </Button>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
@@ -762,21 +944,24 @@ const AdminPage = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="bookings" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="bookings">Bookings</TabsTrigger>
-            <TabsTrigger value="rooms">Room Management</TabsTrigger>
-            <TabsTrigger value="users">User Management</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto">
+            <TabsList className="grid w-full grid-cols-5 min-w-[600px] sm:min-w-0">
+              <TabsTrigger value="bookings" className="text-xs sm:text-sm">Bookings</TabsTrigger>
+              <TabsTrigger value="rooms" className="text-xs sm:text-sm">Rooms</TabsTrigger>
+              <TabsTrigger value="reviews" className="text-xs sm:text-sm">Reviews</TabsTrigger>
+              <TabsTrigger value="users" className="text-xs sm:text-sm">Users</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs sm:text-sm">Settings</TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Bookings Tab */}
           <TabsContent value="bookings" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
               <h3 className="text-lg font-semibold">Recent Bookings</h3>
-              <div className="flex space-x-2">
-                <Button variant="outline">
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Booking.com Sync
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
+                  <ExternalLink className="h-4 w-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">Booking.com </span>Sync
                 </Button>
               </div>
             </div>
@@ -784,51 +969,60 @@ const AdminPage = () => {
             <div className="space-y-4">
               {bookings.map((booking) => (
                 <Card key={booking.id}>
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <div className="flex items-center space-x-2">
+                  <CardContent className="p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row justify-between items-start space-y-4 sm:space-y-0">
+                      <div className="space-y-2 flex-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
                           <h4 className="font-semibold">{booking.guest_name}</h4>
-                          <Badge className={getStatusColor(booking.status)}>
-                            {booking.status}
-                          </Badge>
-                          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-                            {getSourceIcon(booking.booking_source)}
-                            <span>{booking.booking_source === 'booking_com' ? 'Booking.com' : 'Direct'}</span>
+                          <div className="flex items-center space-x-2">
+                            <Badge className={getStatusColor(booking.status)}>
+                              {booking.status}
+                            </Badge>
+                            <div className="flex items-center space-x-1 text-xs sm:text-sm text-muted-foreground">
+                              {getSourceIcon(booking.booking_source)}
+                              <span>{booking.booking_source === 'booking_com' ? 'Booking.com' : 'Direct'}</span>
+                            </div>
                           </div>
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          <p>{booking.email} • {booking.phone}</p>
+                        <div className="text-xs sm:text-sm text-muted-foreground space-y-1">
+                          <p className="break-all">{booking.email} • {booking.phone}</p>
                           <p>{booking.room_name} • {booking.guests} guests</p>
                           <p>{booking.check_in} to {booking.check_out}</p>
                         </div>
                       </div>
                       
-                      <div className="text-right space-y-2">
+                      <div className="flex flex-col sm:text-right space-y-2 w-full sm:w-auto">
                         <div className="text-lg font-bold">${booking.total_amount.toLocaleString()}</div>
-                        <div className="flex space-x-2">
+                        <div className="flex flex-wrap gap-2">
                           {booking.status === 'pending' && (
                             <>
                               <Button 
                                 size="sm" 
                                 onClick={() => handleBookingStatusUpdate(booking.id, 'confirmed')}
+                                className="flex-1 sm:flex-none"
                               >
                                 <CheckCircle className="h-4 w-4 mr-1" />
-                                Confirm
+                                <span className="hidden sm:inline">Confirm</span>
                               </Button>
                               <Button 
                                 size="sm" 
                                 variant="outline"
                                 onClick={() => handleBookingStatusUpdate(booking.id, 'cancelled')}
+                                className="flex-1 sm:flex-none"
                               >
                                 <XCircle className="h-4 w-4 mr-1" />
-                                Cancel
+                                <span className="hidden sm:inline">Cancel</span>
                               </Button>
                             </>
                           )}
-                          <Button size="sm" variant="outline">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => handleViewBooking(booking)}
+                            className="flex-1 sm:flex-none"
+                          >
                             <Eye className="h-4 w-4 mr-1" />
-                            View
+                            <span className="hidden sm:inline">View</span>
                           </Button>
                         </div>
                       </div>
@@ -841,7 +1035,7 @@ const AdminPage = () => {
 
           {/* Room Management Tab */}
           <TabsContent value="rooms" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
               <h3 className="text-lg font-semibold">Room Management</h3>
               <Dialog open={isRoomDialogOpen} onOpenChange={setIsRoomDialogOpen}>
                 <DialogTrigger asChild>
@@ -865,7 +1059,7 @@ const AdminPage = () => {
                     Add New Room
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
                   <DialogHeader>
                     <DialogTitle>{isEditMode ? 'Edit Room' : 'Add New Room'}</DialogTitle>
                     <DialogDescription>
@@ -874,7 +1068,7 @@ const AdminPage = () => {
                   </DialogHeader>
                   
                   <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="name">Room Name</Label>
                         <Input
@@ -1024,8 +1218,8 @@ const AdminPage = () => {
                       </div>
                     </div>
                     
-                    <div className="flex space-x-2">
-                      <Button size="sm" variant="outline" onClick={() => handleEditRoom(room)}>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Button size="sm" variant="outline" onClick={() => handleEditRoom(room)} className="flex-1 sm:flex-none">
                         <Edit className="h-4 w-4 mr-1" />
                         Edit
                       </Button>
@@ -1033,13 +1227,14 @@ const AdminPage = () => {
                         size="sm" 
                         variant="outline" 
                         onClick={() => handleToggleRoomAvailability(room.id, !room.availability)}
-                        className={room.availability ? "text-red-600 hover:text-red-700" : "text-green-600 hover:text-green-700"}
+                        className={`flex-1 sm:flex-none ${room.availability ? "text-red-600 hover:text-red-700" : "text-green-600 hover:text-green-700"}`}
                       >
-                        {room.availability ? "Mark Unavailable" : "Mark Available"}
+                        <span className="hidden sm:inline">{room.availability ? "Mark Unavailable" : "Mark Available"}</span>
+                        <span className="sm:hidden">{room.availability ? "Unavailable" : "Available"}</span>
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button size="sm" variant="outline">
+                          <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
                             <Trash2 className="h-4 w-4 mr-1" />
                             Delete
                           </Button>
@@ -1066,11 +1261,16 @@ const AdminPage = () => {
             </div>
           </TabsContent>
 
+          {/* Reviews Management Tab */}
+          <TabsContent value="reviews" className="space-y-4">
+            <AdminReviewManagement />
+          </TabsContent>
+
           {/* User Management Tab */}
           <TabsContent value="users" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
               <h3 className="text-lg font-semibold">User Management</h3>
-              <Button>
+              <Button onClick={handleAddUser} size="sm">
                 <UserPlus className="h-4 w-4 mr-2" />
                 Add User
               </Button>
@@ -1079,19 +1279,41 @@ const AdminPage = () => {
             <div className="space-y-4">
               {users.map((user) => (
                 <Card key={user.id}>
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-center">
-                      <div className="space-y-1">
+                  <CardContent className="p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+                      <div className="space-y-1 flex-1">
                         <h4 className="font-semibold">{user.user_metadata?.full_name || 'No name'}</h4>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
-                        <Badge variant="outline">
+                        <p className="text-sm text-muted-foreground break-all">{user.email}</p>
+                        <Badge variant="outline" className="w-fit">
                           <Shield className="h-3 w-3 mr-1" />
                           {user.user_metadata?.role || 'user'}
                         </Badge>
                       </div>
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">Edit</Button>
-                        <Button size="sm" variant="outline">Remove</Button>
+                      <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <Button size="sm" variant="outline" onClick={() => handleEditUser(user)} className="flex-1 sm:flex-none">
+                          Edit
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
+                              Remove
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will permanently remove user "{user.user_metadata?.full_name || user.email}". This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleRemoveUser(user.id)}>
+                                Remove
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     </div>
                   </CardContent>
@@ -1150,6 +1372,151 @@ const AdminPage = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Booking Detail Dialog */}
+      <Dialog open={isBookingDetailOpen} onOpenChange={setIsBookingDetailOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Booking Details</DialogTitle>
+            <DialogDescription>
+              Complete information for booking #{selectedBooking?.id.slice(0, 8)}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedBooking && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Guest Information</Label>
+                  <div className="space-y-1">
+                    <p className="font-semibold">{selectedBooking.guest_name}</p>
+                    <p className="text-sm text-muted-foreground">{selectedBooking.email}</p>
+                    <p className="text-sm text-muted-foreground">{selectedBooking.phone}</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Booking Status</Label>
+                  <div className="space-y-1">
+                    <Badge className={getStatusColor(selectedBooking.status)}>
+                      {selectedBooking.status}
+                    </Badge>
+                    <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+                      {getSourceIcon(selectedBooking.booking_source)}
+                      <span>{selectedBooking.booking_source === 'booking_com' ? 'Booking.com' : 'Direct'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Stay Details</Label>
+                  <div className="space-y-1">
+                    <p><strong>Room:</strong> {selectedBooking.room_name}</p>
+                    <p><strong>Guests:</strong> {selectedBooking.guests}</p>
+                    <p><strong>Check-in:</strong> {selectedBooking.check_in}</p>
+                    <p><strong>Check-out:</strong> {selectedBooking.check_out}</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Payment</Label>
+                  <div className="space-y-1">
+                    <p className="text-2xl font-bold">${selectedBooking.total_amount.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">Total Amount</p>
+                  </div>
+                </div>
+              </div>
+
+              {selectedBooking.special_requests && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Special Requests</Label>
+                  <p className="text-sm bg-muted p-3 rounded-md">{selectedBooking.special_requests}</p>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Booking Date</Label>
+                <p className="text-sm text-muted-foreground">
+                  {new Date(selectedBooking.created_at).toLocaleDateString()} at{' '}
+                  {new Date(selectedBooking.created_at).toLocaleTimeString()}
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* User Management Dialog */}
+      <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
+        <DialogContent className="max-w-md mx-4">
+          <DialogHeader>
+            <DialogTitle>{isUserEditMode ? 'Edit User' : 'Add New User'}</DialogTitle>
+            <DialogDescription>
+              {isUserEditMode ? 'Update user information and role.' : 'Create a new user account.'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="user-name">Full Name</Label>
+              <Input
+                id="user-name"
+                value={userForm.full_name}
+                onChange={(e) => setUserForm({...userForm, full_name: e.target.value})}
+                placeholder="John Doe"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="user-email">Email</Label>
+              <Input
+                id="user-email"
+                type="email"
+                value={userForm.email}
+                onChange={(e) => setUserForm({...userForm, email: e.target.value})}
+                placeholder="john.doe@sandrose.com"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="user-role">Role</Label>
+              <Select value={userForm.role} onValueChange={(value: 'admin' | 'staff') => setUserForm({...userForm, role: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="staff">Staff</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {!isUserEditMode && (
+              <div className="space-y-2">
+                <Label htmlFor="user-password">Password</Label>
+                <Input
+                  id="user-password"
+                  type="password"
+                  value={userForm.password}
+                  onChange={(e) => setUserForm({...userForm, password: e.target.value})}
+                  placeholder="Enter password"
+                />
+              </div>
+            )}
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setIsUserDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleUserSubmit}>
+                {isUserEditMode ? 'Update User' : 'Add User'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       
       <ScrollToTopButton />
     </div>

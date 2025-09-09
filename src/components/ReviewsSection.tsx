@@ -23,7 +23,8 @@ const ReviewsSection = () => {
     try {
       const { data, error } = await supabase
         .from("reviews")
-        .select("*")
+        .select("id, guest_name, rating, review_text, created_at")
+        .eq("status", "approved")
         .eq("is_featured", true)
         .order("created_at", { ascending: false })
         .limit(3);
