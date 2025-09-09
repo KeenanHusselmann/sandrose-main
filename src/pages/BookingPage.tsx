@@ -10,11 +10,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Users, Mail, Phone, User, CreditCard, Check } from "lucide-react";
+import { CalendarIcon, Users, Mail, Phone, User, CreditCard, Check, ExternalLink as External } from "lucide-react";
 import { format, addDays, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
+import { PageNavigation } from "@/components/PageNavigation";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { localBookingService } from "@/lib/localBookingService";
 
 interface BookingData {
   checkIn: Date | undefined;
@@ -34,9 +37,11 @@ interface Room {
   price: number;
   maxGuests: number;
   description: string;
+  is_available?: boolean;
 }
 
-const rooms: Room[] = [
+// Static fallback data
+const staticRooms: Room[] = [
   {
     id: "desert-suite",
     name: "Desert Suite",
@@ -65,6 +70,8 @@ export default function BookingPage() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [rooms, setRooms] = useState<Room[]>(staticRooms);
+  const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   
   const [booking, setBooking] = useState<BookingData>({
     checkIn: undefined,
@@ -78,6 +85,47 @@ export default function BookingPage() {
     specialRequests: ''
   });
 
+  // Load rooms from database
+  useEffect(() => {
+    loadRooms();
+  }, []);
+
+  const loadRooms = async () => {
+    try {
+      setIsLoadingRooms(true);
+      const { data, error } = await supabase
+        .from('rooms')
+        .select('*')
+        .eq('is_available', true) // Only show available rooms
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching rooms:', error);
+        // Keep static rooms as fallback
+        return;
+      }
+
+      // Convert Supabase data to our format
+      const formattedRooms = data.map(room => ({
+        id: room.id,
+        name: room.name,
+        price: Number(room.price_per_night),
+        maxGuests: room.capacity,
+        description: room.description || '',
+        is_available: room.is_available
+      }));
+
+      if (formattedRooms.length > 0) {
+        setRooms(formattedRooms);
+      }
+    } catch (error) {
+      console.error('Error loading rooms:', error);
+      // Keep static rooms as fallback
+    } finally {
+      setIsLoadingRooms(false);
+    }
+  };
+
   const selectedRoom = rooms.find(room => room.id === booking.roomType);
   const nights = booking.checkIn && booking.checkOut ? 
     differenceInDays(booking.checkOut, booking.checkIn) : 0;
@@ -89,11 +137,118 @@ export default function BookingPage() {
     setIsSubmitting(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Here you would typically send to your backend/Supabase
-      console.log('Booking submitted:', booking);
+      // Create booking record
+      const bookingData = {
+        guest_name: `${booking.firstName} ${booking.lastName}`,
+        email: booking.email,
+        phone: booking.phone,
+        check_in: format(booking.checkIn!, 'yyyy-MM-dd'),
+        check_out: format(booking.checkOut!, 'yyyy-MM-dd'),
+        room_id: booking.roomType,
+        room_name: selectedRoom?.name || '',
+        guests: booking.guests,
+        status: 'pending' as const,
+        total_amount: total,
+        special_requests: booking.specialRequests || undefined,
+        booking_source: 'direct' as const
+      };
+
+      let savedBooking;
+
+      // Try Supabase first, fallback to localStorage
+      try {
+        console.log('Attempting to save to Supabase...');
+        
+        // First create or find guest
+        const { data: existingGuest } = await supabase
+          .from('guests')
+          .select('id')
+          .eq('email', booking.email)
+          .single();
+
+        let guestId;
+        if (existingGuest) {
+          guestId = existingGuest.id;
+        } else {
+          const { data: newGuest, error: guestError } = await supabase
+            .from('guests')
+            .insert({
+              full_name: `${booking.firstName} ${booking.lastName}`,
+              email: booking.email,
+              phone: booking.phone
+            })
+            .select()
+            .single();
+
+          if (guestError) throw guestError;
+          guestId = newGuest.id;
+        }
+
+        // Get room ID - if booking.roomType is already a UUID, use it; otherwise look up by name
+        let roomId = booking.roomType;
+        
+        // Check if roomType is a UUID (from database) or a name (from static data)
+        const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(booking.roomType);
+        
+        if (!isUUID) {
+          // Legacy booking with room name - look up the ID
+          const { data: roomData, error: roomError } = await supabase
+            .from('rooms')
+            .select('id')
+            .eq('name', selectedRoom?.name)
+            .single();
+
+          if (roomError) throw roomError;
+          roomId = roomData.id;
+        }
+
+        // Create booking in Supabase
+        const { data: supabaseBooking, error: bookingError } = await supabase
+          .from('bookings')
+          .insert({
+            guest_id: guestId,
+            room_id: roomId,
+            check_in_date: format(booking.checkIn!, 'yyyy-MM-dd'),
+            check_out_date: format(booking.checkOut!, 'yyyy-MM-dd'),
+            guests_count: booking.guests,
+            total_amount: total,
+            status: 'pending',
+            booking_source: 'direct',
+            special_requests: booking.specialRequests || null
+          })
+          .select()
+          .single();
+
+        if (bookingError) throw bookingError;
+
+        // Convert Supabase booking to our format for consistency
+        savedBooking = {
+          id: supabaseBooking.id,
+          guest_name: `${booking.firstName} ${booking.lastName}`,
+          email: booking.email,
+          phone: booking.phone,
+          check_in: supabaseBooking.check_in_date,
+          check_out: supabaseBooking.check_out_date,
+          room_id: booking.roomType,
+          room_name: selectedRoom?.name || '',
+          guests: supabaseBooking.guests_count,
+          status: supabaseBooking.status,
+          total_amount: supabaseBooking.total_amount,
+          special_requests: supabaseBooking.special_requests,
+          booking_source: supabaseBooking.booking_source,
+          created_at: supabaseBooking.created_at
+        };
+
+        console.log('Booking saved to Supabase:', savedBooking);
+
+        // Also save to localStorage for real-time updates
+        localBookingService.saveBooking(savedBooking);
+
+      } catch (supabaseError) {
+        console.warn('Supabase not available, using localStorage:', supabaseError);
+        savedBooking = localBookingService.saveBooking(bookingData);
+        console.log('Booking saved to localStorage:', savedBooking);
+      }
       
       toast({
         title: "Booking Request Submitted!",
@@ -103,11 +258,12 @@ export default function BookingPage() {
       // Navigate to confirmation page
       navigate('/booking-confirmation', { 
         state: { 
-          booking: { ...booking, total, nights, room: selectedRoom }
+          booking: { ...booking, total, nights, room: selectedRoom, id: savedBooking.id }
         }
       });
       
     } catch (error) {
+      console.error('Booking submission error:', error);
       toast({
         title: "Booking Failed",
         description: "There was an error submitting your booking. Please try again.",
@@ -127,6 +283,9 @@ export default function BookingPage() {
       {/* Header */}
       <section className="py-12 bg-gradient-to-r from-primary/10 to-secondary/10">
         <div className="container mx-auto px-4">
+          <div className="flex justify-between items-start mb-6">
+            <PageNavigation showBack={true} showHome={true} className="mb-4" />
+          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-center mb-4 text-foreground">
             Book Your Stay
           </h1>
@@ -159,6 +318,106 @@ export default function BookingPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Booking Options */}
+          <div className="mb-8">
+            <Card className="border-2 border-primary/20">
+              <CardHeader className="text-center">
+                <CardTitle className="flex items-center justify-center space-x-2">
+                  <span>Choose Your Booking Method</span>
+                </CardTitle>
+                <CardDescription>
+                  Book directly with us for exclusive benefits or use Booking.com for convenience
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Direct Booking */}
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <div className="bg-primary/10 rounded-lg p-6">
+                        <h3 className="font-semibold text-lg mb-2">Direct Booking</h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Book directly with Sand Rose Guesthouse for the best experience
+                        </p>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-green-600" />
+                            <span>Best rate guarantee</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-green-600" />
+                            <span>Free cancellation up to 24h</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-green-600" />
+                            <span>Personal service & upgrades</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-green-600" />
+                            <span>No booking fees</span>
+                          </div>
+                        </div>
+                        <Button className="mt-4 w-full" onClick={() => setCurrentStep(1)}>
+                          Continue with Direct Booking
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Booking.com Option */}
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <div className="bg-blue-50 rounded-lg p-6 border">
+                        <h3 className="font-semibold text-lg mb-2 flex items-center justify-center space-x-2">
+                          <External className="h-5 w-5" />
+                          <span>Booking.com</span>
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Use your existing Booking.com account and preferences
+                        </p>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-blue-600" />
+                            <span>Use existing account</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-blue-600" />
+                            <span>Familiar booking process</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-blue-600" />
+                            <span>Booking.com protection</span>
+                          </div>
+                          <div className="flex items-center justify-center space-x-2">
+                            <Check className="h-4 w-4 text-blue-600" />
+                            <span>Earn Genius rewards</span>
+                          </div>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          className="mt-4 w-full border-blue-200 hover:bg-blue-50"
+                          onClick={() => {
+                            // Track Booking.com click
+                            console.log('Booking.com redirect clicked');
+                            toast({
+                              title: "Redirecting to Booking.com",
+                              description: "You'll be taken to our Booking.com page to complete your reservation.",
+                            });
+                            // In a real implementation, you'd redirect to your actual Booking.com property URL
+                            window.open('https://www.booking.com/hotel/na/sand-rose-guesthouse.html', '_blank');
+                          }}
+                        >
+                          <External className="h-4 w-4 mr-2" />
+                          Book via Booking.com
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8">
@@ -266,37 +525,62 @@ export default function BookingPage() {
                       {/* Room Selection */}
                       <div className="space-y-4">
                         <Label>Select Room</Label>
-                        <div className="grid gap-4">
-                          {rooms.map(room => (
-                            <Card 
-                              key={room.id}
-                              className={cn(
-                                "cursor-pointer transition-all hover:shadow-md",
-                                booking.roomType === room.id && "ring-2 ring-primary"
-                              )}
-                              onClick={() => setBooking(prev => ({ ...prev, roomType: room.id }))}
-                            >
-                              <CardContent className="p-4">
-                                <div className="flex justify-between items-start">
-                                  <div className="space-y-1">
-                                    <h3 className="font-semibold">{room.name}</h3>
-                                    <p className="text-sm text-muted-foreground">{room.description}</p>
-                                    <div className="flex items-center space-x-4 text-xs text-muted-foreground">
-                                      <span className="flex items-center">
-                                        <Users className="h-3 w-3 mr-1" />
-                                        Up to {room.maxGuests} guests
-                                      </span>
+                        {isLoadingRooms ? (
+                          <div className="flex justify-center py-8">
+                            <div className="text-center">
+                              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
+                              <p className="text-sm text-muted-foreground">Loading available rooms...</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="grid gap-4">
+                            {rooms.length > 0 ? rooms.map(room => (
+                              <Card 
+                                key={room.id}
+                                className={cn(
+                                  "cursor-pointer transition-all hover:shadow-md",
+                                  booking.roomType === room.id && "ring-2 ring-primary",
+                                  room.is_available === false && "opacity-50 cursor-not-allowed"
+                                )}
+                                onClick={() => {
+                                  if (room.is_available !== false) {
+                                    setBooking(prev => ({ ...prev, roomType: room.id }))
+                                  }
+                                }}
+                              >
+                                <CardContent className="p-4">
+                                  <div className="flex justify-between items-start">
+                                    <div className="space-y-1">
+                                      <div className="flex items-center space-x-2">
+                                        <h3 className="font-semibold">{room.name}</h3>
+                                        {room.is_available === false && (
+                                          <Badge variant="secondary" className="bg-red-100 text-red-800">
+                                            Unavailable
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="text-sm text-muted-foreground">{room.description}</p>
+                                      <div className="flex items-center space-x-4 text-xs text-muted-foreground">
+                                        <span className="flex items-center">
+                                          <Users className="h-3 w-3 mr-1" />
+                                          Up to {room.maxGuests} guests
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <div className="font-bold">${room.price}</div>
+                                      <div className="text-xs text-muted-foreground">per night</div>
                                     </div>
                                   </div>
-                                  <div className="text-right">
-                                    <div className="font-bold">${room.price}</div>
-                                    <div className="text-xs text-muted-foreground">per night</div>
-                                  </div>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
+                                </CardContent>
+                              </Card>
+                            )) : (
+                              <div className="text-center py-8">
+                                <p className="text-muted-foreground">No available rooms found</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </>
                   )}

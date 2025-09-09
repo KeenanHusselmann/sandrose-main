@@ -3,14 +3,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Calendar, Users, Mail, Phone, MapPin, Download, Share2 } from "lucide-react";
+import { CheckCircle, Calendar, Users, Mail, Phone, MapPin, Download, Share2, Check } from "lucide-react";
 import { format } from "date-fns";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
+import { PageNavigation } from "@/components/PageNavigation";
+import { downloadBookingPDF, shareBooking } from "@/lib/pdfGenerator";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function BookingConfirmationPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const booking = location.state?.booking;
+  const { toast } = useToast();
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   if (!booking) {
     navigate('/');
@@ -19,12 +26,63 @@ export default function BookingConfirmationPage() {
 
   const confirmationNumber = `SR${Date.now().toString().slice(-6)}`;
 
-  return (
+  const handleDownloadPDF = async () => {
+    setIsDownloading(true);
+    try {
+      downloadBookingPDF(booking, confirmationNumber);
+      toast({
+        title: "PDF Downloaded!",
+        description: "Your booking confirmation has been downloaded successfully.",
+      });
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      toast({
+        title: "Download Error",
+        description: "There was an error downloading your confirmation. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const handleShareBooking = async () => {
+    setIsSharing(true);
+    try {
+      const result = await shareBooking(booking, confirmationNumber);
+      
+      if (result === 'copied') {
+        toast({
+          title: "Copied to Clipboard!",
+          description: "Your booking details have been copied to your clipboard.",
+        });
+      } else {
+        toast({
+          title: "Shared Successfully!",
+          description: "Your booking confirmation has been shared.",
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing booking:', error);
+      toast({
+        title: "Sharing Error", 
+        description: "There was an error sharing your booking. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+    return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       {/* Success Header */}
       <section className="py-20 bg-gradient-to-r from-green-50 to-green-100 dark:from-green-950 dark:to-green-900">
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-2xl mx-auto">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-between items-start mb-6">
+            <PageNavigation showBack={true} showHome={true} className="mb-4" />
+          </div>
+          <div className="max-w-2xl mx-auto text-center">
             <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-6" />
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
               Booking Request Submitted!
@@ -37,9 +95,7 @@ export default function BookingConfirmationPage() {
             </Badge>
           </div>
         </div>
-      </section>
-
-      <div className="container mx-auto px-4 py-12">
+      </section>      <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto grid lg:grid-cols-3 gap-8">
           {/* Booking Details */}
           <div className="lg:col-span-2 space-y-6">
@@ -100,10 +156,12 @@ export default function BookingConfirmationPage() {
                   <div>
                     <h4 className="font-semibold mb-3">Address</h4>
                     <div className="text-sm space-y-1">
-                      <div>Sand Rose Guesthouse</div>
+                      <div>Sand Rose Luxury Guesthouse</div>
                       <div>123 Desert View Road</div>
-                      <div>Windhoek, Namibia</div>
+                      <div>Klein Windhoek, Windhoek</div>
+                      <div>Khomas Region, Namibia</div>
                       <div>+264 61 123 4567</div>
+                      <div>info@sandrose-guesthouse.com</div>
                     </div>
                   </div>
                   
@@ -159,6 +217,31 @@ export default function BookingConfirmationPage() {
                 </div>
               </CardContent>
             </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5" />
+                  <span>Banking Details</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
+                  <div className="font-semibold text-primary mb-2">For Direct Bank Transfer:</div>
+                  <div><strong>Bank:</strong> First National Bank Namibia</div>
+                  <div><strong>Account Holder:</strong> Sand Rose Guesthouse (Pty) Ltd</div>
+                  <div><strong>Account Number:</strong> 1234567890</div>
+                  <div><strong>Branch Code:</strong> 280172</div>
+                  <div><strong>Swift Code:</strong> FIRNNANX</div>
+                  <div className="pt-2 border-t border-muted-foreground/20">
+                    <strong>Reference:</strong> Use confirmation number {confirmationNumber}
+                  </div>
+                  <div className="text-xs text-muted-foreground pt-2">
+                    Payment is due 48 hours before check-in date.
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Summary & Actions */}
@@ -185,14 +268,42 @@ export default function BookingConfirmationPage() {
                 </div>
                 
                 <div className="pt-4 space-y-3">
-                  <Button className="w-full" variant="outline">
-                    <Download className="h-4 w-4 mr-2" />
-                    Download Confirmation
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    onClick={handleDownloadPDF}
+                    disabled={isDownloading}
+                  >
+                    {isDownloading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
+                        Generating PDF...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 mr-2" />
+                        Download Confirmation
+                      </>
+                    )}
                   </Button>
                   
-                  <Button className="w-full" variant="outline">
-                    <Share2 className="h-4 w-4 mr-2" />
-                    Share Booking
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    onClick={handleShareBooking}
+                    disabled={isSharing}
+                  >
+                    {isSharing ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
+                        Sharing...
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-4 w-4 mr-2" />
+                        Share Booking
+                      </>
+                    )}
                   </Button>
                 </div>
               </CardContent>

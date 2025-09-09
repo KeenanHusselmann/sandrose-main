@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { PageNavigation } from "@/components/PageNavigation";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
@@ -140,15 +141,10 @@ const AuthPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sand-light to-sand flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Back Button */}
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/")}
-          className="mb-6"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Home
-        </Button>
+        {/* Navigation */}
+        <div className="mb-6">
+          <PageNavigation showBack={true} showHome={false} />
+        </div>
 
         <Card className="shadow-luxury">
           <CardHeader className="text-center">
