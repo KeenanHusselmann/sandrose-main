@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import SandRoseLogo from "@/components/SandRoseLogo";
@@ -25,7 +26,11 @@ import {
   MapPin,
   User,
   AlertCircle,
-  Globe
+  Globe,
+  Wifi,
+  Tv,
+  Car,
+  Coffee
 } from "lucide-react";
 
 interface Room {
@@ -63,6 +68,8 @@ const StaffPage = () => {
   const [user, setUser] = useState<any>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [todayBookings, setTodayBookings] = useState({
     checkIns: 0,
     checkOuts: 0,
@@ -142,8 +149,31 @@ const StaffPage = () => {
   useEffect(() => {
     if (bookings.length > 0) {
       calculateTodayStats();
+      // Update room availability when bookings change
+      loadRooms();
     }
   }, [bookings]);
+
+  // Helper function to get current booking for a room
+  const getRoomCurrentBooking = (roomId: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    return bookings.find(booking => 
+      booking.room_id === roomId && 
+      booking.check_in <= today && 
+      booking.check_out > today && 
+      booking.status === 'confirmed'
+    );
+  };
+
+  // Helper function to get upcoming booking for a room
+  const getRoomUpcomingBooking = (roomId: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    return bookings.find(booking => 
+      booking.room_id === roomId && 
+      booking.check_in > today && 
+      ['confirmed', 'pending'].includes(booking.status)
+    );
+  };
 
   const checkUser = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -175,48 +205,99 @@ const StaffPage = () => {
   };
 
   const loadRooms = async () => {
-    // In a real app, you'd load from Supabase
-    setRooms([
-      {
-        id: 'desert-suite',
-        name: 'Desert Suite',
-        description: 'Our flagship suite featuring panoramic desert views, a private terrace, and luxurious amenities.',
-        price: 1200,
-        maxGuests: 2,
-        size: '65 m²',
-        amenities: ['Private Terrace', 'Desert View', 'King Bed', 'Mini Bar', 'Air Conditioning'],
-        images: ['/src/assets/desert-suite.jpg'],
-        features: ['Private bathroom with bathtub', 'Work desk', 'Safe', 'Complimentary WiFi'],
-        availability: true,
-        bookingComId: 'sr_desert_001'
-      },
-      {
-        id: 'oasis-room',
-        name: 'Oasis Room',
-        description: 'A tranquil retreat with garden views and modern comfort.',
-        price: 850,
-        maxGuests: 2,
-        size: '45 m²',
-        amenities: ['Garden View', 'Queen Bed', 'Work Space', 'Air Conditioning'],
-        images: ['/src/assets/oasis-room.jpg'],
-        features: ['Private bathroom with shower', 'Coffee machine', 'Safe', 'Complimentary WiFi'],
-        availability: true,
-        bookingComId: 'sr_oasis_002'
-      },
-      {
-        id: 'savanna-villa',
-        name: 'Savanna Villa',
-        description: 'Spacious family accommodation with separate living area.',
-        price: 1800,
-        maxGuests: 4,
-        size: '85 m²',
-        amenities: ['Savanna View', 'Living Area', 'Two Bedrooms', 'Kitchen', 'Private Garden'],
-        images: ['/src/assets/savanna-villa.jpg'],
-        features: ['Full kitchen', 'Separate living room', 'Two bathrooms', 'Private entrance'],
-        availability: true,
-        bookingComId: 'sr_savanna_003'
+    try {
+      // Try to load from Supabase first
+      try {
+        const { data, error } = await supabase
+          .from('rooms')
+          .select('*')
+          .order('created_at', { ascending: true });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const formattedRooms = data.map(room => ({
+            id: room.id,
+            name: room.name,
+            description: room.description,
+            price: room.price_per_night,
+            maxGuests: room.max_guests,
+            size: room.size,
+            amenities: room.amenities || [],
+            images: room.image_urls || [],
+            features: room.features || [],
+            availability: room.is_available,
+            bookingComId: room.booking_com_id
+          }));
+          setRooms(formattedRooms);
+          return;
+        }
+      } catch (supabaseError) {
+        console.warn('Supabase not available, using default rooms:', supabaseError);
       }
-    ]);
+
+      // Fallback to default rooms with dynamic availability based on bookings
+      const defaultRooms = [
+        {
+          id: 'desert-suite',
+          name: 'Desert Suite',
+          description: 'Our flagship suite featuring panoramic desert views, a private terrace, and luxurious amenities.',
+          price: 1200,
+          maxGuests: 2,
+          size: '65 m²',
+          amenities: ['Private Terrace', 'Desert View', 'King Bed', 'Mini Bar', 'Air Conditioning', 'WiFi', 'TV'],
+          images: ['/src/assets/desert-suite.jpg'],
+          features: ['Private bathroom with bathtub', 'Work desk', 'Safe', 'Complimentary WiFi'],
+          availability: true,
+          bookingComId: 'sr_desert_001'
+        },
+        {
+          id: 'oasis-room',
+          name: 'Oasis Room',
+          description: 'A tranquil retreat with garden views and modern comfort.',
+          price: 850,
+          maxGuests: 2,
+          size: '45 m²',
+          amenities: ['Garden View', 'Queen Bed', 'Work Space', 'Air Conditioning', 'WiFi', 'Coffee Machine'],
+          images: ['/src/assets/oasis-room.jpg'],
+          features: ['Private bathroom with shower', 'Coffee machine', 'Safe', 'Complimentary WiFi'],
+          availability: true,
+          bookingComId: 'sr_oasis_002'
+        },
+        {
+          id: 'savanna-villa',
+          name: 'Savanna Villa',
+          description: 'Spacious family accommodation with separate living area.',
+          price: 1800,
+          maxGuests: 4,
+          size: '85 m²',
+          amenities: ['Savanna View', 'Living Area', 'Two Bedrooms', 'Kitchen', 'Private Garden', 'WiFi', 'TV'],
+          images: ['/src/assets/savanna-villa.jpg'],
+          features: ['Full kitchen', 'Separate living room', 'Two bathrooms', 'Private entrance'],
+          availability: true,
+          bookingComId: 'sr_savanna_003'
+        }
+      ];
+
+      // Update availability based on current bookings
+      const today = new Date().toISOString().split('T')[0];
+      const updatedRooms = defaultRooms.map(room => {
+        const currentBooking = bookings.find(booking => 
+          booking.room_id === room.id && 
+          booking.check_in <= today && 
+          booking.check_out > today && 
+          booking.status === 'confirmed'
+        );
+        return {
+          ...room,
+          availability: !currentBooking
+        };
+      });
+
+      setRooms(updatedRooms);
+    } catch (error) {
+      console.error('Error loading rooms:', error);
+    }
   };
 
   const loadBookings = async () => {
@@ -368,25 +449,31 @@ const StaffPage = () => {
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-col sm:flex-row justify-between items-center py-4 sm:py-6 space-y-4 sm:space-y-0">
             <div className="flex items-center space-x-4">
               <SandRoseLogo size="md" />
-              <div>
-                <div className="text-xl font-semibold text-foreground">Staff Dashboard</div>
-                <div className="text-sm text-muted-foreground">Sand Rose Guesthouse Operations</div>
+              <div className="text-center sm:text-left">
+                <div className="text-lg sm:text-xl font-semibold text-foreground">Staff Dashboard</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">Sand Rose Guesthouse Operations</div>
               </div>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4">
               <Button 
                 variant="outline" 
                 onClick={() => navigate('/')}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 w-full sm:w-auto"
+                size="sm"
               >
                 <Home className="h-4 w-4" />
                 <span>Back to Home</span>
               </Button>
-              <Button variant="outline" onClick={handleLogout}>
+              <Button 
+                variant="outline" 
+                onClick={handleLogout}
+                className="w-full sm:w-auto"
+                size="sm"
+              >
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </Button>
@@ -434,52 +521,64 @@ const StaffPage = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="today" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="today">Today's Operations</TabsTrigger>
-            <TabsTrigger value="bookings">All Bookings</TabsTrigger>
-            <TabsTrigger value="rooms">Room Status</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-none lg:flex">
+            <TabsTrigger value="today" className="text-xs sm:text-sm">
+              <Calendar className="h-4 w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Today's Operations</span>
+              <span className="sm:hidden">Today</span>
+            </TabsTrigger>
+            <TabsTrigger value="bookings" className="text-xs sm:text-sm">
+              <User className="h-4 w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">All Bookings</span>
+              <span className="sm:hidden">Bookings</span>
+            </TabsTrigger>
+            <TabsTrigger value="rooms" className="text-xs sm:text-sm">
+              <Bed className="h-4 w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Room Status</span>
+              <span className="sm:hidden">Rooms</span>
+            </TabsTrigger>
           </TabsList>
 
           {/* Today's Operations */}
-          <TabsContent value="today" className="space-y-6">
+          <TabsContent value="today" className="space-y-4 sm:space-y-6">
             {/* Check-ins & Check-outs */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Calendar className="h-5 w-5" />
+                <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                  <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Today's Check-ins & Check-outs</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                   {/* Check-ins */}
                   <div>
-                    <h4 className="font-semibold mb-3 text-green-700">Arrivals Today</h4>
+                    <h4 className="font-semibold mb-3 text-green-700 text-sm sm:text-base">Arrivals Today</h4>
                     <div className="space-y-3">
                       {getTodayCheckIns().map((booking) => (
                         <div key={booking.id} className="p-3 border rounded-lg bg-green-50">
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <div className="font-semibold">{booking.guest_name}</div>
-                              <div className="text-sm text-muted-foreground">{booking.room_name}</div>
-                              <div className="text-sm text-muted-foreground">{booking.guests} guests</div>
+                          <div className="flex flex-col sm:flex-row justify-between items-start space-y-2 sm:space-y-0">
+                            <div className="flex-1">
+                              <div className="font-semibold text-sm sm:text-base">{booking.guest_name}</div>
+                              <div className="text-xs sm:text-sm text-muted-foreground">{booking.room_name}</div>
+                              <div className="text-xs sm:text-sm text-muted-foreground">{booking.guests} guests</div>
                               {booking.special_requests && (
                                 <div className="mt-2">
-                                  <p className="text-sm font-medium text-yellow-800">Special Requests:</p>
-                                  <p className="text-sm text-yellow-700">{booking.special_requests}</p>
+                                  <p className="text-xs sm:text-sm font-medium text-yellow-800">Special Requests:</p>
+                                  <p className="text-xs sm:text-sm text-yellow-700">{booking.special_requests}</p>
                                 </div>
                               )}
                             </div>
-                            <div className="text-right">
+                            <div className="flex flex-row sm:flex-col items-center sm:items-end space-x-2 sm:space-x-0 sm:space-y-1">
                               <Badge className={getStatusColor(booking.status)}>
                                 {booking.status}
                               </Badge>
-                              <div className="mt-1 flex space-x-1">
+                              <div className="flex space-x-1">
                                 {getSourceIcon(booking.booking_source)}
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-2 text-xs sm:text-sm text-muted-foreground space-y-1 sm:space-y-0">
                             {booking.phone && (
                               <span className="flex items-center">
                                 <Phone className="h-3 w-3 mr-1" />
@@ -494,30 +593,30 @@ const StaffPage = () => {
                         </div>
                       ))}
                       {getTodayCheckIns().length === 0 && (
-                        <p className="text-sm text-muted-foreground italic">No check-ins scheduled for today</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground italic">No check-ins scheduled for today</p>
                       )}
                     </div>
                   </div>
 
                   {/* Check-outs */}
                   <div>
-                    <h4 className="font-semibold mb-3 text-orange-700">Departures Today</h4>
+                    <h4 className="font-semibold mb-3 text-orange-700 text-sm sm:text-base">Departures Today</h4>
                     <div className="space-y-3">
                       {getTodayCheckOuts().map((booking) => (
                         <div key={booking.id} className="p-3 border rounded-lg bg-orange-50">
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <div className="font-semibold">{booking.guest_name}</div>
-                              <div className="text-sm text-muted-foreground">{booking.room_name}</div>
-                              <div className="text-sm text-muted-foreground">{booking.guests} guests</div>
+                          <div className="flex flex-col sm:flex-row justify-between items-start space-y-2 sm:space-y-0">
+                            <div className="flex-1">
+                              <div className="font-semibold text-sm sm:text-base">{booking.guest_name}</div>
+                              <div className="text-xs sm:text-sm text-muted-foreground">{booking.room_name}</div>
+                              <div className="text-xs sm:text-sm text-muted-foreground">{booking.guests} guests</div>
                             </div>
-                            <div className="text-right">
+                            <div className="flex flex-row sm:flex-col items-center sm:items-end">
                               <Badge className={getStatusColor(booking.status)}>
                                 {booking.status}
                               </Badge>
                             </div>
                           </div>
-                          <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-2 text-xs sm:text-sm text-muted-foreground space-y-1 sm:space-y-0">
                             {booking.phone && (
                               <span className="flex items-center">
                                 <Phone className="h-3 w-3 mr-1" />
@@ -528,7 +627,7 @@ const StaffPage = () => {
                         </div>
                       ))}
                       {getTodayCheckOuts().length === 0 && (
-                        <p className="text-sm text-muted-foreground italic">No check-outs scheduled for today</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground italic">No check-outs scheduled for today</p>
                       )}
                     </div>
                   </div>
@@ -539,8 +638,8 @@ const StaffPage = () => {
             {/* Current Guests */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Users className="h-5 w-5" />
+                <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Current Guests</span>
                 </CardTitle>
               </CardHeader>
@@ -548,27 +647,27 @@ const StaffPage = () => {
                 <div className="space-y-3">
                   {getCurrentGuests().map((booking) => (
                     <div key={booking.id} className="p-3 border rounded-lg bg-blue-50">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="font-semibold">{booking.guest_name}</div>
-                          <div className="text-sm text-muted-foreground">{booking.room_name}</div>
-                          <div className="text-sm text-muted-foreground">
+                      <div className="flex flex-col sm:flex-row justify-between items-start space-y-2 sm:space-y-0">
+                        <div className="flex-1">
+                          <div className="font-semibold text-sm sm:text-base">{booking.guest_name}</div>
+                          <div className="text-xs sm:text-sm text-muted-foreground">{booking.room_name}</div>
+                          <div className="text-xs sm:text-sm text-muted-foreground">
                             {booking.guests} guests • Until {booking.check_out}
                           </div>
                           {booking.special_requests && (
                             <div className="mt-2">
-                              <p className="text-sm font-medium text-blue-800">Notes:</p>
-                              <p className="text-sm text-blue-700">{booking.special_requests}</p>
+                              <p className="text-xs sm:text-sm font-medium text-blue-800">Notes:</p>
+                              <p className="text-xs sm:text-sm text-blue-700">{booking.special_requests}</p>
                             </div>
                           )}
                         </div>
-                        <div className="text-right">
+                        <div className="flex items-center">
                           <Badge className={getStatusColor(booking.status)}>
                             {booking.status}
                           </Badge>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-2 text-xs sm:text-sm text-muted-foreground space-y-1 sm:space-y-0">
                         {booking.phone && (
                           <span className="flex items-center">
                             <Phone className="h-3 w-3 mr-1" />
@@ -583,7 +682,7 @@ const StaffPage = () => {
                     </div>
                   ))}
                   {getCurrentGuests().length === 0 && (
-                    <p className="text-sm text-muted-foreground italic">No guests currently in house</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground italic">No guests currently in house</p>
                   )}
                 </div>
               </CardContent>
@@ -592,8 +691,8 @@ const StaffPage = () => {
             {/* Upcoming Arrivals */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Clock className="h-5 w-5" />
+                <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                  <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Upcoming Arrivals</span>
                 </CardTitle>
               </CardHeader>
@@ -601,11 +700,11 @@ const StaffPage = () => {
                 <div className="space-y-3">
                   {getUpcomingArrivals().map((booking) => (
                     <div key={booking.id} className="p-3 border rounded-lg">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="font-semibold text-lg">{booking.guest_name}</div>
-                          <div className="text-sm text-muted-foreground">{booking.room_name}</div>
-                          <div className="text-sm text-muted-foreground">
+                      <div className="flex flex-col sm:flex-row justify-between items-start space-y-2 sm:space-y-0">
+                        <div className="flex-1">
+                          <div className="font-semibold text-sm sm:text-base lg:text-lg">{booking.guest_name}</div>
+                          <div className="text-xs sm:text-sm text-muted-foreground">{booking.room_name}</div>
+                          <div className="text-xs sm:text-sm text-muted-foreground">
                             Arriving: {booking.check_in} • {booking.guests} guests
                           </div>
                         </div>
@@ -616,7 +715,7 @@ const StaffPage = () => {
                     </div>
                   ))}
                   {getUpcomingArrivals().length === 0 && (
-                    <p className="text-sm text-muted-foreground italic">No upcoming arrivals</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground italic">No upcoming arrivals</p>
                   )}
                 </div>
               </CardContent>
@@ -625,9 +724,9 @@ const StaffPage = () => {
 
           {/* All Bookings Tab */}
           <TabsContent value="bookings" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-2 sm:space-y-0">
               <h3 className="text-lg font-semibold">All Bookings (Read Only)</h3>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 text-xs sm:text-sm text-muted-foreground">
                 <AlertCircle className="h-4 w-4" />
                 <span>Staff can view but not modify bookings</span>
               </div>
@@ -636,22 +735,30 @@ const StaffPage = () => {
             <div className="space-y-4">
               {bookings.map((booking) => (
                 <Card key={booking.id}>
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <div className="flex items-center space-x-2">
-                          <h4 className="font-semibold">{booking.guest_name}</h4>
+                  <CardContent className="p-4 sm:p-6">
+                    <div className="flex flex-col lg:flex-row justify-between items-start space-y-4 lg:space-y-0">
+                      <div className="space-y-2 flex-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                          <h4 className="font-semibold text-base sm:text-lg">{booking.guest_name}</h4>
                           <Badge className={getStatusColor(booking.status)}>
                             {booking.status}
                           </Badge>
-                          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+                          <div className="flex items-center space-x-1 text-xs sm:text-sm text-muted-foreground">
                             {getSourceIcon(booking.booking_source)}
                             <span>{booking.booking_source === 'booking_com' ? 'Booking.com' : 'Direct'}</span>
                           </div>
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          <p>{booking.email} {booking.phone && `• ${booking.phone}`}</p>
-                          <p>{booking.room_name} • {booking.guests} guests</p>
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          <p className="flex flex-col sm:flex-row">
+                            <span className="font-medium">{booking.email}</span>
+                            {booking.phone && (
+                              <>
+                                <span className="hidden sm:inline"> • </span>
+                                <span>{booking.phone}</span>
+                              </>
+                            )}
+                          </p>
+                          <p><span className="font-medium">{booking.room_name}</span> • {booking.guests} guests</p>
                           <p>{booking.check_in} to {booking.check_out}</p>
                         </div>
                         {booking.special_requests && (
@@ -662,84 +769,354 @@ const StaffPage = () => {
                         )}
                       </div>
                       
-                      <div className="text-right space-y-2">
-                        <div className="text-lg font-bold">${booking.total_amount.toLocaleString()}</div>
-                        <Button size="sm" variant="outline">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View Details
-                        </Button>
+                      <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-start w-full lg:w-auto space-x-4 lg:space-x-0 lg:space-y-2">
+                        <div className="text-lg sm:text-xl font-bold">${booking.total_amount.toLocaleString()}</div>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="whitespace-nowrap"
+                              onClick={() => setSelectedBooking(booking)}
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              View Details
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                            <DialogHeader>
+                              <DialogTitle>Booking Details</DialogTitle>
+                              <DialogDescription>
+                                Complete information for booking {booking.id}
+                              </DialogDescription>
+                            </DialogHeader>
+                            {selectedBooking && (
+                              <div className="space-y-6">
+                                {/* Guest Information */}
+                                <div className="space-y-2">
+                                  <h4 className="font-semibold text-base">Guest Information</h4>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                      <span className="font-medium">Name:</span> {selectedBooking.guest_name}
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Email:</span> {selectedBooking.email}
+                                    </div>
+                                    {selectedBooking.phone && (
+                                      <div>
+                                        <span className="font-medium">Phone:</span> {selectedBooking.phone}
+                                      </div>
+                                    )}
+                                    <div>
+                                      <span className="font-medium">Guests:</span> {selectedBooking.guests}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Booking Information */}
+                                <div className="space-y-2">
+                                  <h4 className="font-semibold text-base">Booking Information</h4>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                      <span className="font-medium">Room:</span> {selectedBooking.room_name}
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Status:</span>{" "}
+                                      <Badge className={getStatusColor(selectedBooking.status)}>
+                                        {selectedBooking.status}
+                                      </Badge>
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Check-in:</span> {selectedBooking.check_in}
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Check-out:</span> {selectedBooking.check_out}
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Total Amount:</span> ${selectedBooking.total_amount.toLocaleString()}
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">Source:</span> {selectedBooking.booking_source === 'booking_com' ? 'Booking.com' : 'Direct'}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Special Requests */}
+                                {selectedBooking.special_requests && (
+                                  <div className="space-y-2">
+                                    <h4 className="font-semibold text-base">Special Requests</h4>
+                                    <div className="text-sm bg-muted p-3 rounded-lg">
+                                      {selectedBooking.special_requests}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Booking Date */}
+                                <div className="space-y-2">
+                                  <h4 className="font-semibold text-base">Booking Date</h4>
+                                  <div className="text-sm">
+                                    {new Date(selectedBooking.created_at).toLocaleDateString('en-US', {
+                                      year: 'numeric',
+                                      month: 'long',
+                                      day: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </DialogContent>
+                        </Dialog>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
               ))}
+              {bookings.length === 0 && (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <p className="text-muted-foreground">No bookings found</p>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </TabsContent>
 
           {/* Room Status Tab */}
           <TabsContent value="rooms" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-2 sm:space-y-0">
               <h3 className="text-lg font-semibold">Room Status (Read Only)</h3>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 text-xs sm:text-sm text-muted-foreground">
                 <AlertCircle className="h-4 w-4" />
                 <span>Staff can view but not modify room details</span>
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {rooms.map((room) => (
-                <Card key={room.id}>
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-lg">{room.name}</CardTitle>
-                        <CardDescription>{room.size} • Up to {room.maxGuests} guests</CardDescription>
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+              {rooms.map((room) => {
+                const currentBooking = getRoomCurrentBooking(room.id);
+                const upcomingBooking = getRoomUpcomingBooking(room.id);
+                
+                return (
+                  <Card key={room.id} className="h-full">
+                    <CardHeader className="pb-3">
+                      <div className="flex justify-between items-start">
+                        <div className="space-y-1">
+                          <CardTitle className="text-base sm:text-lg">{room.name}</CardTitle>
+                          <CardDescription className="text-xs sm:text-sm">
+                            {room.size} • Up to {room.maxGuests} guests
+                          </CardDescription>
+                        </div>
+                        <div className="flex flex-col items-end space-y-1">
+                          <Badge variant={room.availability ? "default" : "secondary"} className="text-xs">
+                            {room.availability ? "Available" : "Occupied"}
+                          </Badge>
+                          {currentBooking && (
+                            <div className="text-xs text-muted-foreground text-right">
+                              {currentBooking.guest_name}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <Badge variant={room.availability ? "default" : "secondary"}>
-                        {room.availability ? "Available" : "Unavailable"}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground line-clamp-2">{room.description}</p>
-                    
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm">Price per night:</span>
-                        <span className="font-semibold">${room.price}</span>
-                      </div>
-                      {room.bookingComId && (
-                        <div className="flex justify-between">
-                          <span className="text-sm">Booking.com ID:</span>
-                          <span className="text-xs font-mono">{room.bookingComId}</span>
+                    </CardHeader>
+                    <CardContent className="space-y-4 pt-0">
+                      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{room.description}</p>
+                      
+                      {/* Current Status */}
+                      {currentBooking ? (
+                        <div className="space-y-2 p-3 bg-red-50 rounded-lg border border-red-200">
+                          <div className="text-xs font-medium text-red-800">Currently Occupied</div>
+                          <div className="text-xs text-red-700">
+                            <div>Guest: {currentBooking.guest_name}</div>
+                            <div>Until: {currentBooking.check_out}</div>
+                            <div>Guests: {currentBooking.guests}</div>
+                          </div>
+                        </div>
+                      ) : upcomingBooking ? (
+                        <div className="space-y-2 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                          <div className="text-xs font-medium text-yellow-800">Next Booking</div>
+                          <div className="text-xs text-yellow-700">
+                            <div>Guest: {upcomingBooking.guest_name}</div>
+                            <div>Arriving: {upcomingBooking.check_in}</div>
+                            <div>Status: {upcomingBooking.status}</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 p-3 bg-green-50 rounded-lg border border-green-200">
+                          <div className="text-xs font-medium text-green-800">Available</div>
+                          <div className="text-xs text-green-700">
+                            Ready for new bookings
+                          </div>
                         </div>
                       )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="text-xs text-muted-foreground">Amenities:</div>
-                      <div className="flex flex-wrap gap-1">
-                        {room.amenities.slice(0, 3).map((amenity, idx) => (
-                          <Badge key={idx} variant="secondary" className="text-xs">
-                            {amenity}
-                          </Badge>
-                        ))}
-                        {room.amenities.length > 3 && (
-                          <Badge variant="secondary" className="text-xs">
-                            +{room.amenities.length - 3} more
-                          </Badge>
+                      
+                      {/* Room Details */}
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-xs">
+                          <span>Price per night:</span>
+                          <span className="font-semibold">${room.price}</span>
+                        </div>
+                        {room.bookingComId && (
+                          <div className="flex justify-between text-xs">
+                            <span>Booking.com ID:</span>
+                            <span className="font-mono text-xs">{room.bookingComId}</span>
+                          </div>
                         )}
                       </div>
-                    </div>
-                    
-                    <Button size="sm" variant="outline" className="w-full">
-                      <Eye className="h-4 w-4 mr-2" />
-                      View Details
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+
+                      {/* Amenities Preview */}
+                      <div className="space-y-2">
+                        <div className="text-xs text-muted-foreground">Key Amenities:</div>
+                        <div className="flex flex-wrap gap-1">
+                          {room.amenities.slice(0, 4).map((amenity, idx) => (
+                            <Badge key={idx} variant="secondary" className="text-xs px-2 py-0">
+                              {amenity}
+                            </Badge>
+                          ))}
+                          {room.amenities.length > 4 && (
+                            <Badge variant="secondary" className="text-xs px-2 py-0">
+                              +{room.amenities.length - 4} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                      
+                      {/* View Details Button */}
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="w-full text-xs sm:text-sm"
+                            onClick={() => setSelectedRoom(room)}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View Details
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>{room.name} - Room Details</DialogTitle>
+                            <DialogDescription>
+                              Complete information and current status for {room.name}
+                            </DialogDescription>
+                          </DialogHeader>
+                          {selectedRoom && (
+                            <div className="space-y-6">
+                              {/* Room Information */}
+                              <div className="space-y-2">
+                                <h4 className="font-semibold text-base">Room Information</h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                  <div>
+                                    <span className="font-medium">Size:</span> {selectedRoom.size}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Max Guests:</span> {selectedRoom.maxGuests}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Price per night:</span> ${selectedRoom.price}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Status:</span>{" "}
+                                    <Badge variant={selectedRoom.availability ? "default" : "secondary"}>
+                                      {selectedRoom.availability ? "Available" : "Occupied"}
+                                    </Badge>
+                                  </div>
+                                  {selectedRoom.bookingComId && (
+                                    <div className="sm:col-span-2">
+                                      <span className="font-medium">Booking.com ID:</span> {selectedRoom.bookingComId}
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="text-sm">
+                                  <span className="font-medium">Description:</span>
+                                  <p className="text-muted-foreground mt-1">{selectedRoom.description}</p>
+                                </div>
+                              </div>
+
+                              {/* Current Status */}
+                              <div className="space-y-2">
+                                <h4 className="font-semibold text-base">Current Status</h4>
+                                {currentBooking ? (
+                                  <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                                    <div className="font-medium text-red-800 mb-2">Currently Occupied</div>
+                                    <div className="text-sm text-red-700 space-y-1">
+                                      <div><span className="font-medium">Guest:</span> {currentBooking.guest_name}</div>
+                                      <div><span className="font-medium">Check-out:</span> {currentBooking.check_out}</div>
+                                      <div><span className="font-medium">Guests:</span> {currentBooking.guests}</div>
+                                      <div><span className="font-medium">Contact:</span> {currentBooking.email}</div>
+                                      {currentBooking.phone && (
+                                        <div><span className="font-medium">Phone:</span> {currentBooking.phone}</div>
+                                      )}
+                                      {currentBooking.special_requests && (
+                                        <div><span className="font-medium">Special Requests:</span> {currentBooking.special_requests}</div>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : upcomingBooking ? (
+                                  <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                                    <div className="font-medium text-yellow-800 mb-2">Next Booking</div>
+                                    <div className="text-sm text-yellow-700 space-y-1">
+                                      <div><span className="font-medium">Guest:</span> {upcomingBooking.guest_name}</div>
+                                      <div><span className="font-medium">Check-in:</span> {upcomingBooking.check_in}</div>
+                                      <div><span className="font-medium">Check-out:</span> {upcomingBooking.check_out}</div>
+                                      <div><span className="font-medium">Status:</span> {upcomingBooking.status}</div>
+                                      <div><span className="font-medium">Guests:</span> {upcomingBooking.guests}</div>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                                    <div className="font-medium text-green-800 mb-2">Available</div>
+                                    <div className="text-sm text-green-700">
+                                      This room is currently available for new bookings.
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Amenities */}
+                              <div className="space-y-2">
+                                <h4 className="font-semibold text-base">Amenities</h4>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                  {selectedRoom.amenities.map((amenity, idx) => (
+                                    <div key={idx} className="flex items-center space-x-2 text-sm">
+                                      <div className="w-2 h-2 bg-primary rounded-full"></div>
+                                      <span>{amenity}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Features */}
+                              <div className="space-y-2">
+                                <h4 className="font-semibold text-base">Features</h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {selectedRoom.features.map((feature, idx) => (
+                                    <div key={idx} className="flex items-center space-x-2 text-sm">
+                                      <div className="w-2 h-2 bg-secondary rounded-full"></div>
+                                      <span>{feature}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </DialogContent>
+                      </Dialog>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
+            
+            {rooms.length === 0 && (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <p className="text-muted-foreground">No rooms found</p>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       </div>
