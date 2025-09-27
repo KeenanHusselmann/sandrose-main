@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Users, Award, Star, Heart, Leaf, Shield } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { PageNavigation } from "@/components/PageNavigation";
+import { BottomHomeButton } from "@/components/BottomHomeButton";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 
 export default function AboutPage() {
@@ -11,7 +11,7 @@ export default function AboutPage() {
 
   const values = [
     {
-      icon: <Heart className="h-8 w-8 text-primary" />,
+      icon: <Heart className="h-8 w-8 text-amber-600" />,
       title: "Hospitality",
       description: "We believe in genuine warmth and personalized service that makes every guest feel at home."
     },
@@ -61,35 +61,39 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
-      <PageNavigation />
-      
       {/* Hero Section */}
-      <section className="relative py-20 px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="max-w-4xl mx-auto text-center">
-          <Badge className="mb-4" variant="secondary">
+      <section 
+        className="relative py-20 px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(251, 146, 60, 0.15) 50%, rgba(245, 158, 11, 0.05) 100%), url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"%3E%3Cpath fill="%23f59e0b" fill-opacity="0.03" d="M0 0h1600v900H0z"/%3E%3Cpath fill="%23fb923c" fill-opacity="0.02" d="M0 0h800v450H0zM800 450h800v450H800z"/%3E%3C/svg%3E')`
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-600/10 via-transparent to-orange-600/10"></div>
+        <div className="relative max-w-4xl mx-auto text-center">
+          <Badge className="mb-6 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200 px-4 py-2 shadow-sm" variant="secondary">
             <MapPin className="h-4 w-4 mr-2" />
             Windhoek, Namibia
           </Badge>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-600">
             About Sand Rose
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto leading-relaxed">
             A luxury guesthouse where Mediterranean elegance meets Namibian warmth, 
             creating unforgettable experiences in the heart of Africa.
           </p>
           
-          <div className="flex flex-wrap justify-center gap-4 mb-12">
-            <div className="flex items-center space-x-2 text-sm bg-muted px-4 py-2 rounded-full">
-              <Clock className="h-4 w-4 text-primary" />
-              <span>Est. 2018</span>
+          <div className="flex flex-wrap justify-center gap-6 mb-12">
+            <div className="flex items-center space-x-3 text-sm bg-white/80 backdrop-blur-sm border border-amber-200/50 px-6 py-3 rounded-full hover:bg-amber-50 transition-colors shadow-sm">
+              <Clock className="h-5 w-5 text-amber-600" />
+              <span className="font-medium text-gray-700">Est. 2018</span>
             </div>
-            <div className="flex items-center space-x-2 text-sm bg-muted px-4 py-2 rounded-full">
-              <Users className="h-4 w-4 text-primary" />
-              <span>500+ Happy Guests</span>
+            <div className="flex items-center space-x-3 text-sm bg-white/80 backdrop-blur-sm border border-amber-200/50 px-6 py-3 rounded-full hover:bg-amber-50 transition-colors shadow-sm">
+              <Users className="h-5 w-5 text-amber-600" />
+              <span className="font-medium text-gray-700">500+ Happy Guests</span>
             </div>
-            <div className="flex items-center space-x-2 text-sm bg-muted px-4 py-2 rounded-full">
-              <Star className="h-4 w-4 text-yellow-500" />
-              <span>4.9/5 Rating</span>
+            <div className="flex items-center space-x-3 text-sm bg-white/80 backdrop-blur-sm border border-amber-200/50 px-6 py-3 rounded-full hover:bg-amber-50 transition-colors shadow-sm">
+              <Star className="h-5 w-5 text-yellow-500" />
+              <span className="font-medium text-gray-700">4.9/5 Rating</span>
             </div>
           </div>
         </div>
@@ -100,23 +104,23 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">Our Story</h2>
-              <div className="space-y-4 text-muted-foreground">
-                <p>
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">Our Story</h2>
+              <div className="space-y-6 text-gray-600">
+                <p className="text-base leading-relaxed">
                   Sand Rose was born from a dream to create a sanctuary where the timeless 
                   beauty of Mediterranean architecture harmonizes with the raw splendor of 
                   the Namibian landscape. Founded in 2018 by passionate hospitality veterans, 
                   our guesthouse represents more than just accommodation—it's a gateway to 
                   authentic Namibian experiences.
                 </p>
-                <p>
+                <p className="text-base leading-relaxed">
                   Every detail has been thoughtfully crafted, from the locally sourced 
                   sandstone that gives our walls their warm glow to the indigenous plants 
                   that grace our gardens. We believe that luxury lies not just in comfort, 
                   but in creating meaningful connections between our guests, our community, 
                   and the breathtaking environment that surrounds us.
                 </p>
-                <p>
+                <p className="text-base leading-relaxed">
                   Today, Sand Rose stands as a testament to sustainable luxury tourism, 
                   supporting local artisans and communities while providing our guests 
                   with an unforgettable taste of Namibian hospitality.
@@ -125,14 +129,17 @@ export default function AboutPage() {
             </div>
             
             <div className="relative">
-              <img 
-                src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&h=400&fit=crop&crop=center" 
-                alt="Sand Rose Guesthouse exterior" 
-                className="rounded-lg shadow-xl w-full h-[400px] object-cover"
-              />
-              <div className="absolute -bottom-6 -left-6 bg-primary text-primary-foreground p-6 rounded-lg shadow-lg">
+              <div className="relative overflow-hidden rounded-lg shadow-xl">
+                <img 
+                  src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&h=400&fit=crop&crop=center" 
+                  alt="Sand Rose Guesthouse exterior" 
+                  className="w-full h-[400px] object-cover transition-transform duration-300 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+              </div>
+              <div className="absolute -bottom-6 -left-6 bg-gradient-to-r from-amber-600 to-orange-600 text-white p-6 rounded-lg shadow-lg backdrop-blur-sm">
                 <div className="text-2xl font-bold">7</div>
-                <div className="text-sm">Years of Excellence</div>
+                <div className="text-sm font-medium">Years of Excellence</div>
               </div>
             </div>
           </div>
@@ -140,24 +147,26 @@ export default function AboutPage() {
       </section>
 
       {/* Values Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-muted/30">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-amber-50/50 to-orange-50/50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Our Values</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">Our Values</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               The principles that guide everything we do at Sand Rose
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {values.map((value, index) => (
-              <Card key={index} className="text-center">
-                <CardContent className="p-6">
-                  <div className="flex justify-center mb-4">
-                    {value.icon}
+              <Card key={index} className="text-center border-2 border-amber-200/50 hover:border-amber-300/70 transition-all duration-300 hover:shadow-lg bg-white/80 backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <div className="flex justify-center mb-6">
+                    <div className="bg-gradient-to-br from-amber-100 to-orange-100 p-4 rounded-full shadow-sm">
+                      {value.icon}
+                    </div>
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">{value.title}</h3>
-                  <p className="text-muted-foreground">{value.description}</p>
+                  <h3 className="text-xl font-semibold mb-4 text-gray-800">{value.title}</h3>
+                  <p className="text-gray-600 leading-relaxed">{value.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -170,20 +179,23 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="relative">
-              <img 
-                src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop&crop=center" 
-                alt="Sand Rose interior" 
-                className="rounded-lg shadow-xl w-full h-[400px] object-cover"
-              />
+              <div className="relative overflow-hidden rounded-lg shadow-xl">
+                <img 
+                  src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop&crop=center" 
+                  alt="Sand Rose interior" 
+                  className="w-full h-[400px] object-cover transition-transform duration-300 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+              </div>
             </div>
             
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">What Makes Us Special</h2>
-              <div className="space-y-3">
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">What Makes Us Special</h2>
+              <div className="space-y-4">
                 {features.map((feature, index) => (
-                  <div key={index} className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>
-                    <span className="text-muted-foreground">{feature}</span>
+                  <div key={index} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-amber-50 transition-colors">
+                    <div className="w-3 h-3 bg-gradient-to-r from-amber-600 to-orange-600 rounded-full flex-shrink-0"></div>
+                    <span className="text-gray-600 font-medium">{feature}</span>
                   </div>
                 ))}
               </div>
@@ -192,7 +204,7 @@ export default function AboutPage() {
                 <Button 
                   onClick={() => navigate("/rooms")}
                   size="lg"
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg transition-all duration-300"
                 >
                   Explore Our Rooms
                 </Button>
@@ -203,27 +215,27 @@ export default function AboutPage() {
       </section>
 
       {/* Team Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-muted/30">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-amber-50/50 to-orange-50/50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Meet Our Team</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">Meet Our Team</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               The passionate individuals dedicated to making your stay extraordinary
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {team.map((member, index) => (
-              <Card key={index}>
+              <Card key={index} className="border border-amber-200/50 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-lg transition-all duration-300">
                 <CardContent className="p-6 text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-primary to-primary/70 rounded-full mx-auto mb-4 flex items-center justify-center">
+                  <div className="w-20 h-20 bg-gradient-to-br from-amber-600 to-orange-600 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
                     <span className="text-2xl font-bold text-white">
                       {member.name.split(' ').map(n => n[0]).join('')}
                     </span>
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">{member.name}</h3>
-                  <Badge variant="secondary" className="mb-3">{member.role}</Badge>
-                  <p className="text-muted-foreground text-sm">{member.description}</p>
+                  <h3 className="text-xl font-semibold mb-2 text-gray-800">{member.name}</h3>
+                  <Badge variant="secondary" className="mb-3 bg-amber-100 text-amber-800 border-amber-200">{member.role}</Badge>
+                  <p className="text-gray-600 text-sm">{member.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -234,10 +246,10 @@ export default function AboutPage() {
       {/* CTA Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">
             Ready to Experience Sand Rose?
           </h2>
-          <p className="text-lg text-muted-foreground mb-8">
+          <p className="text-lg text-gray-600 mb-8">
             Join hundreds of satisfied guests who have made Sand Rose their home away from home.
           </p>
           
@@ -245,7 +257,7 @@ export default function AboutPage() {
             <Button 
               size="lg" 
               onClick={() => navigate("/book")}
-              className="px-8"
+              className="px-8 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg transition-all duration-300"
             >
               Book Your Stay
             </Button>
@@ -253,7 +265,7 @@ export default function AboutPage() {
               variant="outline" 
               size="lg" 
               onClick={() => navigate("/contact")}
-              className="px-8"
+              className="px-8 border-amber-200 text-amber-800 hover:bg-amber-50 hover:border-amber-300"
             >
               Get in Touch
             </Button>
@@ -262,6 +274,9 @@ export default function AboutPage() {
       </section>
 
       <ScrollToTopButton />
+      <BottomHomeButton />
+      {/* Add bottom padding for mobile to prevent overlap */}
+      <div className="h-20 md:hidden"></div>
     </div>
   );
 }

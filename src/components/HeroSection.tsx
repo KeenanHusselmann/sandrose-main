@@ -98,13 +98,13 @@ const HeroSection = () => {
       {/* Carousel Controls */}
       <button
         onClick={goToPrevious}
-        className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 transition-all duration-200"
+        className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-gradient-to-r from-amber-600/30 to-orange-600/30 hover:from-amber-600/50 hover:to-orange-600/50 backdrop-blur-sm rounded-full p-2 transition-all duration-200 border border-amber-200/30"
       >
         <ChevronLeft className="h-6 w-6 text-white" />
       </button>
       <button
         onClick={goToNext}
-        className="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 transition-all duration-200"
+        className="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-gradient-to-r from-amber-600/30 to-orange-600/30 hover:from-amber-600/50 hover:to-orange-600/50 backdrop-blur-sm rounded-full p-2 transition-all duration-200 border border-amber-200/30"
       >
         <ChevronRight className="h-6 w-6 text-white" />
       </button>
@@ -116,7 +116,7 @@ const HeroSection = () => {
             key={index}
             onClick={() => setCurrentImageIndex(index)}
             className={`w-3 h-3 rounded-full transition-all duration-200 ${
-              index === currentImageIndex ? 'bg-white' : 'bg-white/50'
+              index === currentImageIndex ? 'bg-amber-300' : 'bg-white/50'
             }`}
           />
         ))}
@@ -126,8 +126,8 @@ const HeroSection = () => {
       <div className="relative z-10 container mx-auto px-4 text-center text-white">
         <div className="max-w-4xl mx-auto">
           {/* Rating Badge */}
-          <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
-            <Star className="h-4 w-4 text-luxury-gold fill-current" />
+          <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-amber-100/20 to-orange-100/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6 border border-amber-200/30">
+            <Star className="h-4 w-4 text-amber-300 fill-current" />
             <span className="text-sm font-medium">5-Star Luxury Experience</span>
           </div>
 
@@ -167,14 +167,14 @@ const HeroSection = () => {
                 }
                 navigate("/book");
               }}
-              className="text-lg px-8 py-4 bg-amber-950 hover:bg-amber-900 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 border-2 border-amber-800"
+              className="text-lg px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 border-2 border-amber-500/30"
             >
               <Calendar className="h-5 w-5 mr-2" />
               Book Your Stay
             </Button>
             <Button 
               size="lg" 
-              variant="hero"
+              variant="outline"
               onClick={() => {
                 if (canUseAnalytics()) {
                   trackEvent('cta_explore_rooms_clicked', {
@@ -184,7 +184,7 @@ const HeroSection = () => {
                 }
                 navigate("/rooms");
               }}
-              className="text-lg px-8 py-4 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300"
+              className="text-lg px-8 py-4 bg-white/10 hover:bg-white/20 border-2 border-white/50 hover:border-white/70 text-white backdrop-blur-sm shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300"
             >
               Explore Rooms
             </Button>

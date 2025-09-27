@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ReviewSubmissionForm from "@/components/ReviewSubmissionForm";
 import ReviewsSection from "@/components/ReviewsSection";
-import { PageNavigation } from "@/components/PageNavigation";
+import { BottomHomeButton } from "@/components/BottomHomeButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Star, Users, Award, TrendingUp } from "lucide-react";
 
@@ -11,8 +11,6 @@ const ReviewsPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageNavigation />
-      
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-sand-light to-sand py-16">
         <div className="container mx-auto px-4 text-center">
@@ -86,6 +84,9 @@ const ReviewsPage = () => {
           </Tabs>
         </div>
       </section>
+      <BottomHomeButton />
+      {/* Add bottom padding for mobile to prevent overlap */}
+      <div className="h-20 md:hidden"></div>
     </div>
   );
 };

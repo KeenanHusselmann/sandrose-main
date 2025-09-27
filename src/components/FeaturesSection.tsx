@@ -22,13 +22,13 @@ const FeaturesSection = () => {
   ];
 
   return (
-    <section className="py-20 bg-gradient-to-b from-background to-muted/30">
+    <section className="py-20 bg-gradient-to-br from-amber-50/50 to-orange-50/50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800">
             The Sand Rose Experience
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Discover what makes our Italian luxury guesthouse a destination of distinction
           </p>
         </div>
@@ -42,11 +42,11 @@ const FeaturesSection = () => {
                 <div className="flex-1">
                   <div className="max-w-2xl">
                     <div className="mb-6">
-                      <h3 className="text-3xl font-bold text-foreground mb-4">
+                      <h3 className="text-3xl font-bold text-gray-800 mb-4">
                         {feature.title}
                       </h3>
                     </div>
-                    <p className="text-lg text-muted-foreground leading-relaxed">
+                    <p className="text-lg text-gray-600 leading-relaxed">
                       {feature.description}
                     </p>
                   </div>

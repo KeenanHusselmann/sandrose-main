@@ -17,7 +17,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         luxury: "bg-gradient-to-r from-luxury-gold to-luxury-orange text-primary-foreground hover:shadow-elegant transform hover:-translate-y-0.5",
         hero: "bg-primary/90 backdrop-blur-sm text-primary-foreground border border-primary-foreground/20 hover:bg-primary hover:shadow-luxury",
-        elegant: "bg-sand text-earth-dark hover:bg-sand-dark hover:shadow-card",
+        elegant: "bg-gradient-to-r from-amber-600 to-orange-600 text-white hover:from-amber-700 hover:to-orange-700 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-300",
       },
       size: {
         default: "h-10 px-4 py-2",

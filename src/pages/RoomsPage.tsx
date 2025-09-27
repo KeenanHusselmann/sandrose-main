@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, Users, Wifi, Car, Coffee, Waves, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
-import { PageNavigation } from "@/components/PageNavigation";
+import { BottomHomeButton } from "@/components/BottomHomeButton";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Room {
@@ -131,20 +131,25 @@ export default function RoomsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-r from-primary/10 to-secondary/10">
-        <div className="container mx-auto px-4">
-          <div className="flex justify-between items-start mb-6">
-            <PageNavigation showBack={true} showHome={true} className="mb-4" />
-          </div>
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 text-foreground">
-              Our Luxury Accommodations
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Choose from our carefully curated selection of rooms and suites, each designed to provide 
-              the perfect blend of comfort and authentic Namibian hospitality.
-            </p>
-          </div>
+      <section 
+        className="relative py-20 px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(251, 146, 60, 0.15) 50%, rgba(245, 158, 11, 0.05) 100%), url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"%3E%3Cpath fill="%23f59e0b" fill-opacity="0.03" d="M0 0h1600v900H0z"/%3E%3Cpath fill="%23fb923c" fill-opacity="0.02" d="M0 0h800v450H0zM800 450h800v450H800z"/%3E%3C/svg%3E')`
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-600/10 via-transparent to-orange-600/10"></div>
+        <div className="relative max-w-4xl mx-auto text-center">
+          <Badge className="mb-6 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200 px-4 py-2 shadow-sm" variant="secondary">
+            <Calendar className="h-4 w-4 mr-2" />
+            Luxury Accommodations
+          </Badge>
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-600">
+            Our Rooms & Suites
+          </h1>
+          <p className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
+            Choose from our carefully curated selection of rooms and suites, each designed to provide 
+            the perfect blend of comfort and authentic Namibian hospitality.
+          </p>
         </div>
       </section>
 
@@ -153,36 +158,37 @@ export default function RoomsPage() {
         <div className="container mx-auto px-4">
           {loading ? (
             <div className="flex justify-center items-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
             </div>
           ) : (
             <div className="grid gap-12 max-w-6xl mx-auto">
               {rooms.map((room, index) => (
                 <Card 
                   key={room.id} 
-                  className="overflow-hidden shadow-luxury hover:shadow-elegant transition-all duration-500"
+                  className="overflow-hidden border-2 border-amber-200/50 hover:border-amber-300/70 shadow-xl hover:shadow-2xl transition-all duration-500 bg-white/90 backdrop-blur-sm"
                 >
                   <div className={`flex flex-col ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-0`}>
                     {/* Image Section */}
                     <div className="lg:w-1/2">
-                      <div className="relative h-64 lg:h-full min-h-[400px]">
+                      <div className="relative h-64 lg:h-full min-h-[400px] overflow-hidden">
                         <img 
                           src={getImageUrl(room)}
                           alt={room.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                           onError={(e) => {
                             e.currentTarget.src = "/placeholder.svg";
                           }}
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                         {!room.is_available && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                            <Badge variant="destructive" className="text-lg px-4 py-2">
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm">
+                            <Badge variant="destructive" className="text-lg px-6 py-3 bg-red-600/90 backdrop-blur-sm">
                               Currently Unavailable
                             </Badge>
                           </div>
                         )}
-                        <div className="absolute top-4 left-4">
-                          <Badge className="bg-luxury-gold text-foreground font-semibold">
+                        <div className="absolute top-6 left-6">
+                          <Badge className="bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold px-4 py-2 shadow-lg">
                             From ${room.price_per_night}/night
                           </Badge>
                         </div>
@@ -192,61 +198,82 @@ export default function RoomsPage() {
                     {/* Content Section */}
                     <div className="lg:w-1/2 p-8 lg:p-12 flex flex-col justify-center">
                       <CardHeader className="p-0 mb-6">
-                        <div className="flex items-center justify-between mb-2">
-                          <CardTitle className="text-3xl font-bold text-foreground">
+                        <div className="flex items-center justify-between mb-4">
+                          <CardTitle className="text-3xl font-bold text-gray-800">
                             {room.name}
                           </CardTitle>
                           <div className="flex items-center space-x-1">
                             {[...Array(5)].map((_, i) => (
-                              <Star key={i} className="h-4 w-4 text-luxury-gold fill-current" />
+                              <Star key={i} className="h-5 w-5 text-yellow-500 fill-current" />
                             ))}
                           </div>
                         </div>
-                        <CardDescription className="text-lg leading-relaxed">
+                        <CardDescription className="text-lg leading-relaxed text-gray-600">
                           {room.description}
                         </CardDescription>
                       </CardHeader>
 
                       <CardContent className="p-0 space-y-6">
                         {/* Room Details */}
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div className="flex items-center space-x-2">
-                            <Users className="h-4 w-4 text-primary" />
-                            <span>Up to {room.capacity} guests</span>
+                        <div className="grid grid-cols-2 gap-6 text-sm">
+                          <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200/50">
+                            <div className="bg-gradient-to-br from-amber-100 to-orange-100 p-2 rounded-full shadow-sm">
+                              <Users className="h-5 w-5 text-amber-600" />
+                            </div>
+                            <div>
+                              <div className="font-medium text-gray-800">Capacity</div>
+                              <div className="text-gray-600">Up to {room.capacity} guests</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200/50">
+                            <div className="bg-gradient-to-br from-amber-100 to-orange-100 p-2 rounded-full shadow-sm">
+                              <Wifi className="h-5 w-5 text-amber-600" />
+                            </div>
+                            <div>
+                              <div className="font-medium text-gray-800">Connectivity</div>
+                              <div className="text-gray-600">Free High-Speed WiFi</div>
+                            </div>
                           </div>
                         </div>
 
                         {/* Amenities */}
                         <div>
-                          <h4 className="font-semibold mb-3 text-foreground">Key Amenities</h4>
-                          <div className="flex flex-wrap gap-2">
+                          <h4 className="font-semibold mb-4 text-gray-800 flex items-center">
+                            <Coffee className="h-4 w-4 mr-2 text-amber-600" />
+                            Key Amenities
+                          </h4>
+                          <div className="grid grid-cols-2 gap-2">
                             {room.amenities.map((amenity) => (
-                              <Badge key={amenity} variant="secondary" className="text-xs">
-                                {amenity}
-                              </Badge>
+                              <div key={amenity} className="flex items-center space-x-2 p-2 bg-amber-50/50 rounded border border-amber-200/30">
+                                <div className="w-2 h-2 bg-amber-600 rounded-full"></div>
+                                <span className="text-sm font-medium text-gray-700">{amenity}</span>
+                              </div>
                             ))}
                           </div>
                         </div>
 
                         {/* Booking Actions */}
-                        <div className="pt-6 space-y-4">
+                        <div className="pt-6 space-y-4 border-t border-amber-200/30">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-2xl font-bold text-foreground">
+                              <span className="text-3xl font-bold text-gray-800">
                                 ${room.price_per_night}
                               </span>
-                              <span className="text-muted-foreground ml-2">per night</span>
+                              <span className="text-gray-600 ml-2 font-medium">per night</span>
                             </div>
+                            <Badge className="bg-green-100 text-green-800 border-green-200">
+                              Best Rate Guarantee
+                            </Badge>
                           </div>
                           
                           <Button 
                             onClick={() => handleBookRoom(room.id)}
                             disabled={!room.is_available}
-                            className="w-full"
+                            className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg disabled:opacity-50 py-3 transition-all duration-300"
                             size="lg"
                           >
-                            <Calendar className="h-4 w-4 mr-2" />
-                            {room.is_available ? 'Book Now' : 'Unavailable'}
+                            <Calendar className="h-5 w-5 mr-2" />
+                            {room.is_available ? 'Book This Room' : 'Currently Unavailable'}
                           </Button>
                         </div>
                       </CardContent>
@@ -259,23 +286,23 @@ export default function RoomsPage() {
 
           {/* General Amenities Section */}
           <div className="mt-20 text-center">
-            <h2 className="text-3xl font-bold mb-8 text-foreground">Guesthouse Amenities</h2>
+            <h2 className="text-3xl font-bold mb-8 text-gray-800">Guesthouse Amenities</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-              <div className="flex flex-col items-center space-y-2">
-                <Wifi className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">Free WiFi</span>
+              <div className="flex flex-col items-center space-y-2 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/50 shadow-sm">
+                <Wifi className="h-8 w-8 text-amber-600" />
+                <span className="text-sm font-medium text-gray-700">Free WiFi</span>
               </div>
-              <div className="flex flex-col items-center space-y-2">
-                <Car className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">Free Parking</span>
+              <div className="flex flex-col items-center space-y-2 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/50 shadow-sm">
+                <Car className="h-8 w-8 text-amber-600" />
+                <span className="text-sm font-medium text-gray-700">Free Parking</span>
               </div>
-              <div className="flex flex-col items-center space-y-2">
-                <Coffee className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">Continental Breakfast</span>
+              <div className="flex flex-col items-center space-y-2 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/50 shadow-sm">
+                <Coffee className="h-8 w-8 text-amber-600" />
+                <span className="text-sm font-medium text-gray-700">Continental Breakfast</span>
               </div>
-              <div className="flex flex-col items-center space-y-2">
-                <Waves className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">Swimming Pool</span>
+              <div className="flex flex-col items-center space-y-2 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/50 shadow-sm">
+                <Waves className="h-8 w-8 text-amber-600" />
+                <span className="text-sm font-medium text-gray-700">Swimming Pool</span>
               </div>
             </div>
           </div>
@@ -283,6 +310,9 @@ export default function RoomsPage() {
       </section>
 
       <ScrollToTopButton />
+      <BottomHomeButton />
+      {/* Add bottom padding for mobile to prevent overlap */}
+      <div className="h-20 md:hidden"></div>
     </div>
   );
 }

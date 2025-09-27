@@ -111,13 +111,13 @@ const RoomsSection = () => {
   };
 
   return (
-    <section className="py-20 bg-background">
+    <section className="py-20 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800">
             Luxury Accommodation
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Experience the finest luxury accommodations at Sand Rose Guesthouse,
             where comfort meets elegance in the heart of Namibia.
           </p>
@@ -125,7 +125,7 @@ const RoomsSection = () => {
 
         {loading ? (
           <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -133,7 +133,7 @@ const RoomsSection = () => {
               const IconComponent = amenityIcons[room.amenities[0]] || Star;
               
               return (
-                <Card key={room.id} className="overflow-hidden hover:shadow-luxury transition-all duration-300 group">
+                <Card key={room.id} className="overflow-hidden hover:shadow-xl border-2 border-amber-200/50 hover:border-amber-300/70 transition-all duration-300 group bg-white/90 backdrop-blur-sm">
                   <div className="relative overflow-hidden">
                     <img
                       src={getImageUrl(room)}
@@ -141,7 +141,7 @@ const RoomsSection = () => {
                       className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-4 right-4">
-                      <Badge variant="secondary" className="bg-white/90 text-primary">
+                      <Badge variant="secondary" className="bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200">
                         <Users className="h-3 w-3 mr-1" />
                         {room.capacity} guests
                       </Badge>
@@ -151,16 +151,16 @@ const RoomsSection = () => {
                   <CardHeader>
                     <div className="flex justify-between items-start">
                       <div>
-                        <CardTitle className="text-xl mb-2">{room.name}</CardTitle>
-                        <CardDescription className="text-sm">
+                        <CardTitle className="text-xl mb-2 text-gray-800">{room.name}</CardTitle>
+                        <CardDescription className="text-sm text-gray-600">
                           {room.description}
                         </CardDescription>
                       </div>
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-primary">
+                        <div className="text-2xl font-bold text-gray-800">
                           ${room.price_per_night}
                         </div>
-                        <div className="text-sm text-muted-foreground">per night</div>
+                        <div className="text-sm text-gray-500">per night</div>
                       </div>
                     </div>
                   </CardHeader>
@@ -170,22 +170,21 @@ const RoomsSection = () => {
                       {room.amenities.slice(0, 4).map((amenity) => {
                         const Icon = amenityIcons[amenity] || Star;
                         return (
-                          <div key={amenity} className="flex items-center space-x-1 text-xs text-muted-foreground">
-                            <Icon className="h-3 w-3" />
+                          <div key={amenity} className="flex items-center space-x-1 text-xs text-gray-600 bg-amber-50/50 px-2 py-1 rounded border border-amber-200/30">
+                            <Icon className="h-3 w-3 text-amber-600" />
                             <span>{amenity}</span>
                           </div>
                         );
                       })}
                       {room.amenities.length > 4 && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-gray-500 bg-amber-50/50 px-2 py-1 rounded border border-amber-200/30">
                           +{room.amenities.length - 4} more
                         </span>
                       )}
                     </div>
 
                     <Button 
-                      variant="elegant" 
-                      className="w-full"
+                      className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg transition-all duration-300"
                       onClick={() => navigate(`/book?room=${room.id}`)}
                     >
                       Book Now
@@ -202,6 +201,7 @@ const RoomsSection = () => {
             variant="outline" 
             size="lg"
             onClick={() => navigate("/rooms")}
+            className="border-amber-200 text-amber-800 hover:bg-amber-50 hover:border-amber-300"
           >
             View All Rooms
             <ArrowRight className="h-4 w-4 ml-2" />

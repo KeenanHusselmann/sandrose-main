@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { PageNavigation } from "@/components/PageNavigation";
+import { BottomHomeButton } from "@/components/BottomHomeButton";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
@@ -141,11 +141,6 @@ const AuthPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sand-light to-sand flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Navigation */}
-        <div className="mb-6">
-          <PageNavigation showBack={true} showHome={false} />
-        </div>
-
         <Card className="shadow-luxury">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold">Sand Rose Admin</CardTitle>
@@ -279,6 +274,9 @@ const AuthPage = () => {
             </Tabs>
           </CardContent>
         </Card>
+        <BottomHomeButton />
+        {/* Add bottom padding for mobile to prevent overlap */}
+        <div className="h-20 md:hidden"></div>
       </div>
     </div>
   );

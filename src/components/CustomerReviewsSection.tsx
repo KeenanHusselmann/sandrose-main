@@ -98,13 +98,13 @@ const CustomerReviewsSection = () => {
   };
 
   return (
-    <section className="py-20 bg-gradient-to-r from-primary/5 to-secondary/5">
+    <section className="py-20 bg-gradient-to-br from-amber-50/50 to-orange-50/50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800">
             Guest Experiences
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Discover what our distinguished guests say about their stay at Sand Rose
           </p>
         </div>
@@ -118,31 +118,31 @@ const CustomerReviewsSection = () => {
             >
               {reviews.map((review, index) => (
                 <div key={review.id} className="w-full flex-shrink-0 px-4">
-                  <Card className="shadow-luxury border-0 bg-background/80 backdrop-blur-sm">
+                  <Card className="shadow-xl border-2 border-amber-200/50 bg-white/90 backdrop-blur-sm">
                     <CardContent className="p-8 md:p-12">
                       <div className="flex items-center justify-center mb-6">
-                        <Quote className="h-12 w-12 text-primary/30" />
+                        <Quote className="h-12 w-12 text-amber-600/30" />
                       </div>
                       
                       <div className="text-center mb-8">
                         <div className="flex justify-center mb-4">
                           {renderStars(review.rating)}
                         </div>
-                        <p className="text-lg md:text-xl text-foreground leading-relaxed font-light italic">
+                        <p className="text-lg md:text-xl text-gray-700 leading-relaxed font-light italic">
                           "{review.review}"
                         </p>
                       </div>
 
                       <div className="flex items-center justify-center space-x-4">
                         <Avatar className="h-12 w-12">
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                          <AvatarFallback className="bg-gradient-to-br from-amber-100 to-orange-100 text-amber-800 font-semibold">
                             {review.initials}
                           </AvatarFallback>
                         </Avatar>
                         <div className="text-center">
-                          <div className="font-semibold text-foreground">{review.name}</div>
-                          <div className="text-sm text-muted-foreground">{review.location}</div>
-                          <div className="text-xs text-muted-foreground">{review.date}</div>
+                          <div className="font-semibold text-gray-800">{review.name}</div>
+                          <div className="text-sm text-gray-600">{review.location}</div>
+                          <div className="text-xs text-gray-500">{review.date}</div>
                         </div>
                       </div>
                     </CardContent>
@@ -157,18 +157,18 @@ const CustomerReviewsSection = () => {
             variant="ghost"
             size="icon"
             onClick={prevReview}
-            className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-4 bg-background/80 hover:bg-background shadow-md"
+            className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-4 bg-gradient-to-r from-amber-600/20 to-orange-600/20 hover:from-amber-600/30 hover:to-orange-600/30 backdrop-blur-sm shadow-md border border-amber-200/50"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="h-6 w-6 text-amber-700" />
           </Button>
           
           <Button
             variant="ghost"
             size="icon"
             onClick={nextReview}
-            className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-4 bg-background/80 hover:bg-background shadow-md"
+            className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-4 bg-gradient-to-r from-amber-600/20 to-orange-600/20 hover:from-amber-600/30 hover:to-orange-600/30 backdrop-blur-sm shadow-md border border-amber-200/50"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-6 w-6 text-amber-700" />
           </Button>
 
           {/* Indicators */}
@@ -181,7 +181,7 @@ const CustomerReviewsSection = () => {
                   setIsAutoPlaying(false);
                 }}
                 className={`w-3 h-3 rounded-full transition-all duration-200 ${
-                  index === currentReview ? 'bg-primary' : 'bg-primary/30'
+                  index === currentReview ? 'bg-amber-600' : 'bg-amber-600/30'
                 }`}
               />
             ))}
@@ -190,16 +190,16 @@ const CustomerReviewsSection = () => {
           {/* Summary Stats */}
           <div className="grid grid-cols-3 gap-8 mt-16 text-center">
             <div>
-              <div className="text-3xl font-bold text-primary mb-2">5.0</div>
-              <div className="text-sm text-muted-foreground">Average Rating</div>
+              <div className="text-3xl font-bold text-amber-600 mb-2">5.0</div>
+              <div className="text-sm text-gray-600">Average Rating</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-primary mb-2">500+</div>
-              <div className="text-sm text-muted-foreground">Happy Guests</div>
+              <div className="text-3xl font-bold text-amber-600 mb-2">500+</div>
+              <div className="text-sm text-gray-600">Happy Guests</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-primary mb-2">98%</div>
-              <div className="text-sm text-muted-foreground">Return Rate</div>
+              <div className="text-3xl font-bold text-amber-600 mb-2">98%</div>
+              <div className="text-sm text-gray-600">Return Rate</div>
             </div>
           </div>
         </div>

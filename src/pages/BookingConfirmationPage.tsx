@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Calendar, Users, Mail, Phone, MapPin, Download, Share2, Check } from "lucide-react";
 import { format } from "date-fns";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
-import { PageNavigation } from "@/components/PageNavigation";
+import { BottomHomeButton } from "@/components/BottomHomeButton";
 import { downloadBookingPDF, shareBooking } from "@/lib/pdfGenerator";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useMemo } from "react";
@@ -93,9 +93,6 @@ export default function BookingConfirmationPage() {
       {/* Success Header */}
       <section className="py-20 bg-gradient-to-r from-green-50 to-green-100 dark:from-green-950 dark:to-green-900">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-start mb-6">
-            <PageNavigation showBack={true} showHome={true} className="mb-4" />
-          </div>
           <div className="max-w-2xl mx-auto text-center">
             <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-6" />
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
@@ -364,6 +361,9 @@ export default function BookingConfirmationPage() {
       </div>
 
       <ScrollToTopButton />
+      <BottomHomeButton />
+      {/* Add bottom padding for mobile to prevent overlap */}
+      <div className="h-20 md:hidden"></div>
     </div>
   );
 }

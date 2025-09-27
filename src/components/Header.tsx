@@ -31,7 +31,7 @@ const Header = () => {
             <Link
               key={item.name}
               to={item.href}
-              className="text-foreground hover:text-primary transition-colors"
+              className="text-foreground hover:text-amber-600 transition-colors font-medium"
             >
               {item.name}
             </Link>
@@ -50,6 +50,7 @@ const Header = () => {
             variant="ghost" 
             size="sm"
             onClick={() => navigate("/admin/login")}
+            className="hover:bg-amber-50 hover:text-amber-700"
           >
             <LogIn className="h-4 w-4 mr-2" />
             Staff Login
@@ -69,7 +70,7 @@ const Header = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className="text-lg font-medium text-foreground hover:text-primary transition-colors"
+                  className="text-lg font-medium text-foreground hover:text-amber-600 transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.name}
@@ -91,6 +92,7 @@ const Header = () => {
                     navigate("/admin/login");
                     setIsOpen(false);
                   }}
+                  className="hover:bg-amber-50 hover:text-amber-700"
                 >
                   <LogIn className="h-4 w-4 mr-2" />
                   Staff Login
